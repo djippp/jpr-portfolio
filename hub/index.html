@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<title>JPR Hub</title>
+<style>
+  @font-face { font-family: "PP Mori"; font-weight: 400; font-style: normal; font-display: swap; src: url("../fonts/PPMori-Regular.woff2") format("woff2"); }
+  @font-face { font-family: "PP Mori"; font-weight: 600; font-style: normal; font-display: swap; src: url("../fonts/PPMori-Semibold.woff2") format("woff2"); }
+  :root {
+    --paper: #000; --ink: #F2F0EB; --muted: #8C897F; --rule: rgba(242, 240, 235, .16); --hover: rgba(242, 240, 235, .05);
+    --grot: "PP Mori", "Helvetica Neue", Arial, sans-serif;
+    --fw: min(100vw - 32px, 1600px);
+    --u: calc(var(--fw) / 1600);
+    color-scheme: dark;
+  }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); }
+  body { font-family: var(--grot); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  ::selection { background: var(--ink); color: var(--paper); }
+
+  .page { max-width: 1600px; margin: 0 auto; padding: 0 16px; }
+  .grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: calc(20 * var(--u)); padding-left: calc(65 * var(--u)); padding-right: calc(65 * var(--u)); }
+  .s { font: 400 clamp(14px, calc(16.5 * var(--u)), 17px)/1.5 var(--grot); letter-spacing: -.005em; }
+  .muted { color: var(--muted); }
+
+  header { padding-top: calc(120 * var(--u) + 24px); padding-bottom: calc(110 * var(--u) + 24px); }
+  header .mark { grid-column: 1; }
+  header h1 { grid-column: 2 / 6; margin: 0; font: 400 max(40px, calc(56 * var(--u)))/1.15 var(--grot); letter-spacing: -.02em; }
+  header .lede { grid-column: 2 / 4; margin: 1.4em 0 0; }
+
+  section { padding-bottom: calc(100 * var(--u) + 24px); }
+  section > h2 { grid-column: 1; margin: 0; font: inherit; align-self: start; position: sticky; top: 24px; }
+  section > h2 small { display: block; color: var(--muted); }
+  ol { grid-column: 2 / 6; list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+  li a {
+    display: grid; grid-template-columns: 1.15fr 2fr .55fr .5fr; column-gap: calc(20 * var(--u));
+    padding: 14px 0; border-bottom: 1px solid var(--rule); transition: background .25s ease, padding .25s ease;
+  }
+  li a:hover, li a:focus-visible { background: var(--hover); padding-left: 10px; outline: none; }
+  li .t { font-weight: 600; }
+  li .w { text-align: right; }
+  li a:hover .w, li a:focus-visible .w { color: var(--ink); }
+
+  footer { padding: 0 0 48px; }
+  footer p { grid-column: 2 / 5; margin: 0; }
+
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: 1fr; padding-left: 0; padding-right: 0; }
+    header h1, header .lede, ol, footer p { grid-column: 1; }
+    header .mark { margin-bottom: 40px; }
+    section > h2 { position: static; margin-bottom: 14px; }
+    li a { grid-template-columns: 1fr auto; row-gap: 2px; }
+    li .n { grid-column: 1 / 3; grid-row: 2; }
+    li .d { grid-column: 2; grid-row: 1; text-align: right; }
+    li .w { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { li a { transition: none; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="grid s">
+    <div class="mark">JPR®</div>
+    <h1>Toutes les pages du portfolio, au même endroit.</h1>
+    <p class="lede muted">Les versions en cours en haut, les essais et les archives plus bas. Les liens claude.ai sont privés&nbsp;: ils s’ouvrent avec ton compte.</p>
+  </header>
+
+  <section class="grid s" aria-labelledby="h-now">
+    <h2 id="h-now">En cours<small>Direction de décembre</small></h2>
+    <ol>
+      <li><a href="https://claude.ai/artifact/7H6NKE9SzZD7ciPUusN6da"><span class="t">Portfolio, arrivée</span><span class="n muted">On arrive directement sur le portfolio, après l’intro du logo.</span><span class="d muted">12 déc.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/1ymV7b14xXqsXXtYrZxp3U"><span class="t">Info et préface</span><span class="n muted">La préface fusionnée dans Info, le Mac en finale, la souris séparée.</span><span class="d muted">14 déc.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/8pQGvaCEAxZX6TjimFWRQE"><span class="t">Pêle-mêle</span><span class="n muted">Photos et vidéos en boucle, Montréapolis.</span><span class="d muted">20 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/86AXx2hFBk41rcmgceNm4k"><span class="t">Liste accordéon</span><span class="n muted">Variante de la liste&nbsp;: slider horizontal en vague.</span><span class="d muted">21 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+    </ol>
+  </section>
+
+  <section class="grid s" aria-labelledby="h-base">
+    <h2 id="h-base">Pages de base<small>Novembre</small></h2>
+    <ol>
+      <li><a href="https://claude.ai/artifact/7js4jokTZCJcAEUnzywTmX"><span class="t">Portfolio</span><span class="n muted">Spirale de projets, pile Kryzalid.</span><span class="d muted">20 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/ULm7yJJc2pe3ix55RL6PQC"><span class="t">Info</span><span class="n muted">À propos, approche, Cimetière.</span><span class="d muted">21 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/2zdLYCTVSee4Y687SjwYNn"><span class="t">Home test</span><span class="n muted">La préface et le Macintosh posé sur le JPR.</span><span class="d muted">21 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/PyXYWJR9xhKeQZH1XLanga"><span class="t">Liste empilée</span><span class="n muted">Variante de la liste de projets.</span><span class="d muted">20 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/1QWhxYeasJTKKSc77oQFjQ"><span class="t">Accueil, la bande</span><span class="n muted">Essai d’accueil.</span><span class="d muted">20 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/HZtDz81stEAsjH4i8deekN"><span class="t">Intro du logo</span><span class="n muted">Le chargement JPR.</span><span class="d muted">19 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/BuBpabdifX4a4B1ajvmEgL"><span class="t">Home brute</span><span class="n muted">Accueil, version brute.</span><span class="d muted">18 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/Br24YZYbMx4MRnFcXjtSBi"><span class="t">Atelier Macintosh</span><span class="n muted">Le modèle 3D du Mac.</span><span class="d muted">18 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/PfMUaakfvjvNzRVhFSwoad"><span class="t">Stickers JPR®</span><span class="n muted">Pastilles et étiquettes en couleurs.</span><span class="d muted">20 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+    </ol>
+  </section>
+
+  <section class="grid s" aria-labelledby="h-tests">
+    <h2 id="h-tests">Essais<small>Début novembre</small></h2>
+    <ol>
+      <li><a href="https://claude.ai/artifact/MpE7zunBGgDjBNEjJaLP1T"><span class="t">Test maquettes</span><span class="n muted">Portfolio.</span><span class="d muted">12 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/Wdjz4XzjxTe1uJF4fFNaqb"><span class="t">Trame</span><span class="n muted">Info.</span><span class="d muted">10 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/NfvTodbxQSbQeoSiPbyDUo"><span class="t">Nuée</span><span class="n muted">Pêle-mêle.</span><span class="d muted">9 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/SSYTfEwb5KRX1Ycr3X15tt"><span class="t">Point organique</span><span class="n muted">Portfolio.</span><span class="d muted">9 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/NVDG1v1kGjpw6Lu3hWDXE8"><span class="t">Flottement</span><span class="n muted">Portfolio.</span><span class="d muted">8 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/BcZi2r7saoHhSR2EFEZv1f"><span class="t">Info mobile, grilles</span><span class="n muted">Info sur mobile.</span><span class="d muted">7 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/2PwPDJ7hXmfGYXZs6Jcfpv"><span class="t">Menu mobile, essais</span><span class="n muted">Toutes les pages.</span><span class="d muted">7 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/7b5pmgjzFtHwBZQMuyP7oR"><span class="t">Courriel 3D</span><span class="n muted">Contact.</span><span class="d muted">7 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/Rm8DVGrQ4t9XYMAsspJQFM"><span class="t">Info I</span><span class="n muted">Info.</span><span class="d muted">6 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/Ke21hgtGTvDbfFb9kKqYef"><span class="t">Info H</span><span class="n muted">Info.</span><span class="d muted">6 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/DtFx6b2NKLk8mPE2toEVEA"><span class="t">Info G</span><span class="n muted">Info.</span><span class="d muted">6 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/S5NcBRvwVDSLTpK74LQgDM"><span class="t">Décalé + gros texte</span><span class="n muted">Info.</span><span class="d muted">5 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/4ayLkAewUBrEk1hGrYgHhy"><span class="t">Décalé</span><span class="n muted">Info.</span><span class="d muted">5 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/CaS3miA2dtP3X5D3YkFpzK"><span class="t">Grand texte</span><span class="n muted">Info.</span><span class="d muted">5 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/3A6cVqFuF7r1VBU6JNfcPd"><span class="t">Sans filets</span><span class="n muted">Info.</span><span class="d muted">5 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/9qRSs9i9yyriDnpUrQ8Eem"><span class="t">Brut</span><span class="n muted">Info.</span><span class="d muted">5 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/V52GBTrKXmqraaogugnP4A"><span class="t">Solyt, fiche</span><span class="n muted">Fiche projet.</span><span class="d muted">3 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/JcGAEY4P7hu5bASTP1WzBw"><span class="t">Solyt, fiche épurée</span><span class="n muted">Fiche projet.</span><span class="d muted">3 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/Be6tLDFDHx8Z2rfPi4jaqR"><span class="t">Spirale déformée</span><span class="n muted">Portfolio.</span><span class="d muted">3 nov.</span><span class="w muted">claude.ai ↗</span></a></li>
+    </ol>
+  </section>
+
+  <section class="grid s" aria-labelledby="h-arch">
+    <h2 id="h-arch">Archives<small>Octobre</small></h2>
+    <ol>
+      <li><a href="https://claude.ai/artifact/EBv6kAgQteANp9vpGseQ7D"><span class="t">Pêle-mêle</span><span class="n muted">Version d’octobre.</span><span class="d muted">28 oct.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/8uVMjCHYT2Wbn6jPfJJ6hQ"><span class="t">Home test</span><span class="n muted">Version d’octobre.</span><span class="d muted">26 oct.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/RauAXKNkUUXvKhWvH385XZ"><span class="t">Galet, souris à boule</span><span class="n muted">La souris du Mac.</span><span class="d muted">26 oct.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/SMVB9mhxcFq715rnhH7Z1m"><span class="t">Portfolio A</span><span class="n muted">Première version.</span><span class="d muted">19 oct.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/FNK9LKtys3KZng68xwQ37P"><span class="t">Pêle-mêle</span><span class="n muted">Première version.</span><span class="d muted">18 oct.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/G6VYRXrRpgk1Lo1MUsR4Vt"><span class="t">Home</span><span class="n muted">Première version.</span><span class="d muted">17 oct.</span><span class="w muted">claude.ai ↗</span></a></li>
+      <li><a href="https://claude.ai/artifact/Lek87SkybmMDKtoaS9skP1"><span class="t">Mac en relief</span><span class="n muted">Premier Mac en 3D.</span><span class="d muted">17 oct.</span><span class="w muted">claude.ai ↗</span></a></li>
+    </ol>
+  </section>
+
+  <section class="grid s" aria-labelledby="h-repo">
+    <h2 id="h-repo">Dans ce dépôt<small>Versions poussées</small></h2>
+    <ol>
+      <li><a href="../index.html"><span class="t">Accueil</span><span class="n muted">index.html</span><span class="d muted"></span><span class="w muted">ouvrir →</span></a></li>
+      <li><a href="../home-test.html"><span class="t">Home test</span><span class="n muted">home-test.html</span><span class="d muted"></span><span class="w muted">ouvrir →</span></a></li>
+      <li><a href="../portfolio/"><span class="t">Portfolio</span><span class="n muted">portfolio/</span><span class="d muted"></span><span class="w muted">ouvrir →</span></a></li>
+      <li><a href="../info/"><span class="t">Info</span><span class="n muted">info/</span><span class="d muted"></span><span class="w muted">ouvrir →</span></a></li>
+      <li><a href="../pele-mele/"><span class="t">Pêle-mêle</span><span class="n muted">pele-mele/</span><span class="d muted"></span><span class="w muted">ouvrir →</span></a></li>
+    </ol>
+  </section>
+
+  <footer class="grid s">
+    <p class="muted">Mis à jour le 14 décembre 2026.</p>
+  </footer>
+</main>
+</body>
+</html>
