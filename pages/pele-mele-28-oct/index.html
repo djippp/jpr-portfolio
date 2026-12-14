@@ -1,0 +1,526 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JPR Pêle-mêle</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&display=swap">
+<style>
+  /* Layout: a 7000 × 4900 white board, panned and zoomed like a design canvas. The 1-bit « pêle-mêle »
+     title is the centre of the board, blown up raw; a handful of fragments sit around it, untouched,
+     with Figma-style file labels. Nav and HUD invert over whatever passes under them. Single light look. */
+  /* PP Neue Montreal, fournie avec la page (dossier fonts/) */
+  @font-face { font-family: "PP Neue Montreal"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/PPNeueMontreal-Book.woff2") format("woff2"); }
+  @font-face { font-family: "PP Neue Montreal"; font-weight: 500; font-style: normal; font-display: swap; src: url("fonts/PPNeueMontreal-Medium.woff2") format("woff2"); }
+  @font-face { font-family: "PP Neue Montreal"; font-weight: 600; font-style: normal; font-display: swap; src: url("fonts/PPNeueMontreal-SemiBold.woff2") format("woff2"); }
+  :root {
+    --paper: #fff;
+    --ink: #000;
+    --grot: "PP Neue Montreal", "Host Grotesk", "Helvetica Neue", Arial, sans-serif;
+    color-scheme: light;
+  }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink); font-family: var(--grot);
+    overflow: hidden; overscroll-behavior: none;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0;
+  }
+
+
+  /* ---------- menu : le même que sur l'accueil, au pixel près (tracés de la maquette 1600 px, même colonne) ---------- */
+  .jnav, .jlogo { position: fixed; z-index: 6000; top: 0; left: 0; right: 0; pointer-events: none;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .jnav { mix-blend-mode: difference; }
+  .jnav-in { position: relative; max-width: 1600px; margin: 0 auto; }
+  .jnav svg { display: block; width: 100%; height: auto; aspect-ratio: 1600 / 84; }
+  .jnav a, .jlogo a { position: absolute; display: block; pointer-events: auto; border-radius: 4px; }
+  .jnav a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+
+  /* ---------- le tableau : blanc, rien d'autre ---------- */
+  .viewport { position: fixed; inset: 0; overflow: hidden; cursor: grab; touch-action: none; background: var(--paper); }
+  .viewport.dragging { cursor: grabbing; }
+  .viewport:focus-visible { outline: none; }
+  .board { position: absolute; left: 0; top: 0; width: 7000px; height: 4900px; transform-origin: 0 0; will-change: transform; }
+
+  .it { position: absolute; left: var(--x); top: var(--y); width: var(--w); margin: 0; }
+  .it img { display: block; width: 100%; height: auto; max-width: none; user-select: none; -webkit-user-drag: none; }
+  .px img { image-rendering: pixelated; }
+  /* sélection façon outil de design : un filet noir, rien de plus */
+  .it:hover { outline: calc(1px / var(--z, 1)) solid var(--ink); }
+  /* étiquette de fichier au-dessus de chaque élément, toujours à la même taille à l'écran */
+  .lbl {
+    position: absolute; left: 0; right: 0; bottom: 100%; padding-bottom: calc(6px / var(--z, 1));
+    display: flex; justify-content: space-between; gap: 1em; white-space: nowrap;
+    font: 400 calc(12px / var(--z, 1))/1 var(--grot); color: var(--ink); font-variant-numeric: tabular-nums;
+  }
+  .lbl i { font-style: normal; opacity: .45; }
+
+  /* le titre : le gif 1 bit, en énorme, sans écran autour */
+  .hero { cursor: inherit; }
+
+  /* emplacement photo à venir */
+  .slotph { aspect-ratio: 4 / 3; border: 3px solid var(--ink); display: grid; place-items: center; font: 400 30px/1.2 var(--grot); text-align: center; }
+
+  /* petit piano jouable, noir et blanc */
+  .keys { position: relative; display: flex; height: 220px; touch-action: none; border: 3px solid var(--ink); }
+  .keys button { font: inherit; cursor: pointer; padding: 0; margin: 0; }
+  .white { flex: 1; background: #fff; border: 0; border-left: 3px solid var(--ink); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 14px !important; font: 400 22px/1 var(--grot) !important; color: var(--ink); }
+  .white:first-child { border-left: 0; }
+  .black { position: absolute; top: 0; width: 7%; height: 60%; background: var(--ink); border: 0; z-index: 2; }
+  .white.on { background: var(--ink); color: #fff; } .black.on { background: #fff; outline: 1px solid var(--ink); outline-offset: -1px; }
+  .keys button:focus-visible { outline: 2px solid var(--ink); outline-offset: -5px; }
+  .black:focus-visible { outline-color: #fff; }
+
+  .txt { font: 400 34px/1.15 var(--grot); letter-spacing: -.01em; margin: 0; }
+
+  /* ---------- interface : du texte, inversé lui aussi ---------- */
+  .hud {
+    position: fixed; z-index: 20; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    display: flex; gap: 18px; align-items: baseline; font: 400 13px/1 var(--grot); color: #fff; mix-blend-mode: difference;
+    font-variant-numeric: tabular-nums;
+  }
+  .hud.l { left: max(28px, env(safe-area-inset-left, 0px)); }
+  .hud.r { right: max(28px, env(safe-area-inset-right, 0px)); gap: 4px; }
+  .hud button { font: inherit; color: inherit; background: none; border: 0; padding: 6px 7px; cursor: pointer; }
+  .hud button:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .hud button:focus-visible { outline: 1px solid currentColor; }
+  @media (max-width: 640px) {
+    .hud.l .hint { display: none; }
+  }
+</style>
+
+<style>
+  /* ---------- menu : le même que sur l'accueil, au pixel près (tracés de la maquette 1600 px, même colonne) ---------- */
+  .jnav, .jlogo { position: fixed; z-index: 6000; top: 0; left: 0; right: 0; pointer-events: none;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .jnav { mix-blend-mode: difference; }
+  .jnav-in { position: relative; max-width: 1600px; margin: 0 auto; }
+  .jnav svg { display: block; width: 100%; height: auto; aspect-ratio: 1600 / 84; }
+  .jnav a, .jlogo a { position: absolute; display: block; pointer-events: auto; border-radius: 4px; }
+  .jnav a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+
+  /* ---------- mobile : menu lisible (logo au centre, liens en texte de chaque côté) ---------- */
+  .mnav { display: none; }
+  @media (max-width: 700px) {
+    .mnav { display: flex; justify-content: space-between; align-items: center; position: fixed; z-index: 6001; left: 16px; right: 16px; top: 0; height: 56px; pointer-events: none;
+      font: 400 15px/1 "PP Neue Montreal", "Host Grotesk", "Helvetica Neue", Arial, sans-serif; letter-spacing: -.01em; mix-blend-mode: difference; }
+    .mnav span { display: flex; gap: 18px; }
+    .mnav a { color: #fff; text-decoration: none; pointer-events: auto; padding: 10px 0; }
+    .mnav a[aria-current] { text-decoration: line-through; text-decoration-thickness: 1px; }
+  }
+  @media (max-width: 700px) {
+    .jnav { overflow: hidden; height: 56px; }
+    .jnav-in { position: absolute; left: 50%; top: 4px; width: 960px; max-width: none; margin: 0; translate: -50% 0; }
+    .jnav svg > :not(#navLogo):not(defs) { display: none; }
+    .jnav a:not([aria-label="JPR, accueil"]) { display: none; }
+  }
+</style>
+<nav class="jnav" aria-label="Navigation"><div class="jnav-in">
+<svg viewBox="0 0 1600 84" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M1476.27 44.234C1473.5 44.234 1471.58 42.146 1471.58 39.14C1471.58 36.224 1473.5 34.208 1476.26 34.208C1478.58 34.208 1480.23 35.648 1480.58 37.988H1478.49C1478.29 36.692 1477.44 35.882 1476.29 35.882C1474.69 35.882 1473.7 37.16 1473.7 39.14C1473.7 41.264 1474.69 42.56 1476.29 42.56C1477.5 42.56 1478.27 41.804 1478.47 40.472H1480.54C1480.13 42.848 1478.54 44.234 1476.27 44.234ZM1486.24 44.234C1483.47 44.234 1481.54 42.164 1481.54 39.194C1481.54 36.242 1483.47 34.208 1486.24 34.208C1489.03 34.208 1490.94 36.26 1490.94 39.194C1490.94 42.164 1489.03 44.234 1486.24 44.234ZM1486.24 42.56C1487.86 42.56 1488.81 41.3 1488.81 39.194C1488.81 37.106 1487.84 35.882 1486.24 35.882C1484.64 35.882 1483.67 37.124 1483.67 39.194C1483.67 41.318 1484.64 42.56 1486.24 42.56ZM1492.59 44V34.46H1494.45L1494.61 35.936C1495.26 34.892 1496.37 34.208 1497.67 34.208C1499.6 34.208 1500.8 35.558 1500.8 37.628V44H1498.71V37.952C1498.71 36.638 1498.1 35.918 1496.97 35.918C1495.62 35.918 1494.68 36.998 1494.68 38.636V44H1492.59ZM1505.75 44C1504.29 44 1503.52 43.208 1503.52 41.822V36.098H1501.7V34.46H1503.52V31.4H1505.61V34.46H1508V36.098H1505.61V41.624C1505.61 42.128 1505.89 42.416 1506.4 42.416H1508V44H1505.75ZM1512.06 44.18C1510.01 44.18 1508.82 43.082 1508.82 41.336C1508.82 39.788 1509.74 38.672 1511.63 38.384L1513.95 38.06C1514.8 37.934 1515.18 37.664 1515.18 37.07C1515.18 36.278 1514.49 35.792 1513.31 35.792C1511.99 35.792 1511.34 36.35 1511.09 37.196H1509.09C1509.45 35.378 1511.18 34.208 1513.36 34.208C1515.84 34.208 1517.19 35.342 1517.19 37.304V41.624C1517.19 42.308 1517.48 42.524 1518.04 42.524H1518.56V44H1517.27C1516.06 44 1515.45 43.46 1515.38 42.398H1515.3C1514.75 43.586 1513.56 44.18 1512.06 44.18ZM1512.57 42.65C1514.24 42.65 1515.18 41.516 1515.18 39.77V38.78C1514.91 39.248 1514.57 39.482 1513.9 39.59L1512.19 39.842C1511.27 39.986 1510.88 40.598 1510.88 41.246C1510.88 42.146 1511.51 42.65 1512.57 42.65ZM1523.98 44.234C1521.21 44.234 1519.28 42.146 1519.28 39.14C1519.28 36.224 1521.21 34.208 1523.96 34.208C1526.29 34.208 1527.94 35.648 1528.28 37.988H1526.2C1526 36.692 1525.15 35.882 1524 35.882C1522.4 35.882 1521.41 37.16 1521.41 39.14C1521.41 41.264 1522.4 42.56 1524 42.56C1525.21 42.56 1525.98 41.804 1526.18 40.472H1528.25C1527.83 42.848 1526.25 44.234 1523.98 44.234ZM1532.8 44C1531.34 44 1530.57 43.208 1530.57 41.822V36.098H1528.75V34.46H1530.57V31.4H1532.66V34.46H1535.05V36.098H1532.66V41.624C1532.66 42.128 1532.95 42.416 1533.45 42.416H1535.05V44H1532.8Z" fill="white"/>
+<text x="1237" y="44" text-anchor="end" fill="white" style="font: 400 19.5px var(--grot); letter-spacing: -.01em">info</text>
+<path d="M65.08 47.78V34.46H66.934L67.096 36.098C67.69 34.964 68.842 34.208 70.246 34.208C72.676 34.208 74.332 36.26 74.332 39.212C74.332 42.182 72.658 44.234 70.228 44.234C68.896 44.234 67.762 43.586 67.168 42.578V47.78H65.08ZM69.724 42.56C71.254 42.56 72.19 41.246 72.19 39.194C72.19 37.142 71.2 35.864 69.67 35.864C68.158 35.864 67.222 37.142 67.222 39.158C67.222 41.264 68.176 42.56 69.724 42.56ZM80.5767 44.234C77.8047 44.234 75.8787 42.164 75.8787 39.194C75.8787 36.242 77.8047 34.208 80.5767 34.208C83.3667 34.208 85.2747 36.26 85.2747 39.194C85.2747 42.164 83.3667 44.234 80.5767 44.234ZM80.5767 42.56C82.1967 42.56 83.1507 41.3 83.1507 39.194C83.1507 37.106 82.1787 35.882 80.5767 35.882C78.9747 35.882 78.0027 37.124 78.0027 39.194C78.0027 41.318 78.9747 42.56 80.5767 42.56ZM86.9296 44V34.46H88.7836L88.9456 36.026H88.9996C89.4496 34.856 90.3136 34.37 91.4116 34.37H92.2756V36.332H91.3576C89.6836 36.332 89.0176 37.25 89.0176 38.726V44H86.9296ZM97.1327 44C95.6747 44 94.9007 43.208 94.9007 41.822V36.098H93.0827V34.46H94.9007V31.4H96.9887V34.46H99.3827V36.098H96.9887V41.624C96.9887 42.128 97.2767 42.416 97.7807 42.416H99.3827V44H97.1327ZM101.965 44V36.098H100.291V34.46H101.965V32.858C101.965 31.472 102.739 30.68 104.215 30.68H106.771V32.264H104.863C104.341 32.264 104.053 32.552 104.053 33.074V34.46H106.573V36.098H104.053V44H101.965ZM111.532 44.234C108.76 44.234 106.834 42.164 106.834 39.194C106.834 36.242 108.76 34.208 111.532 34.208C114.322 34.208 116.23 36.26 116.23 39.194C116.23 42.164 114.322 44.234 111.532 44.234ZM111.532 42.56C113.152 42.56 114.106 41.3 114.106 39.194C114.106 37.106 113.134 35.882 111.532 35.882C109.93 35.882 108.958 37.124 108.958 39.194C108.958 41.318 109.93 42.56 111.532 42.56ZM117.902 44V30.68H119.99V44H117.902ZM122.244 44V34.46H124.332V44H122.244ZM123.306 33.236C122.496 33.236 121.866 32.588 121.866 31.814C121.866 31.022 122.514 30.392 123.306 30.392C124.098 30.392 124.71 31.022 124.71 31.814C124.71 32.606 124.098 33.236 123.306 33.236ZM130.71 44.234C127.938 44.234 126.012 42.164 126.012 39.194C126.012 36.242 127.938 34.208 130.71 34.208C133.5 34.208 135.408 36.26 135.408 39.194C135.408 42.164 133.5 44.234 130.71 44.234ZM130.71 42.56C132.33 42.56 133.284 41.3 133.284 39.194C133.284 37.106 132.312 35.882 130.71 35.882C129.108 35.882 128.136 37.124 128.136 39.194C128.136 41.318 129.108 42.56 130.71 42.56Z" fill="white"/>
+<text x="363" y="44" fill="white" style="font: 500 19.5px var(--grot); letter-spacing: -.01em">pêle-mêle</text>
+<g id="navLogo"><g clip-path="url(#clip0_89_3)">
+<path d="M756.612 59.2238C751.925 58.3817 748.883 56.3812 747.928 53.5127C747.517 52.2806 747.459 51.4127 747.706 50.1716C748.33 47.0345 750.663 44.6581 754.177 43.5797C754.974 43.3356 755.445 43.2801 756.721 43.2814C759.109 43.2852 759.961 43.6262 763.507 46.0013C764.081 46.3849 765.02 46.8886 765.594 47.1184C766.572 47.5098 766.739 47.5369 768.215 47.5369H769.79L770.908 46.988C773.279 45.8256 774.731 43.3679 774.706 40.5627C774.68 37.7446 773.173 35.4225 770.618 34.2666C770.152 34.0561 769.356 33.6945 768.85 33.4633C767.639 32.9118 767.005 32.341 766.552 31.3943C765.862 29.9491 766.132 28.3889 767.269 27.2653C768.67 25.8808 770.107 25.5166 774.181 25.5166C776.552 25.5166 777.124 25.5553 778 25.7775C779.785 26.2295 781.021 27.2007 781.744 28.7221C782.186 29.6546 783.085 30.0162 783.911 29.5939C784.109 29.4919 784.608 29.0295 785.019 28.5672C786.355 27.0613 788.389 25.9945 790.586 25.6496C791.29 25.5398 793.869 25.5114 799.848 25.5476C807.81 25.5967 808.173 25.6096 809.13 25.8731C812.971 26.9295 815.025 28.8113 815.954 32.124C816.219 33.0655 816.727 33.524 817.506 33.5227C818.155 33.5227 818.395 33.3677 819.682 32.1253C821.455 30.4114 823.585 28.9482 826.188 27.6566C833.122 24.2148 839.95 25.0529 843.036 29.7244C843.928 31.074 844.276 32.319 844.276 34.1697C844.277 35.3902 844.223 35.8164 843.969 36.559C843.4 38.2315 842.859 39.0258 841.135 40.7216C839.448 42.3812 839.254 42.7079 839.444 43.5681C839.551 44.0485 840.18 44.6426 841.016 45.0533C841.375 45.229 842.813 45.7662 844.213 46.2454C849.771 48.1504 851.737 49.3334 852.762 51.3908C853.598 53.0736 853.642 54.7151 852.892 56.3476C851.803 58.7201 848.803 59.8825 845.768 59.1076C843.449 58.516 842.379 57.7889 838.994 54.5136C836.071 51.6839 835.33 51.1131 833.965 50.6365C832.509 50.1277 831.366 50.2439 830.446 50.9943C829.781 51.5367 829.393 52.1993 828.952 53.5489C828.74 54.1921 828.445 54.914 828.294 55.1568C827.578 56.305 826.12 56.4483 825.209 55.4603C824.859 55.0793 824.545 54.4542 823.923 52.8967C822.186 48.5585 820.134 45.9625 817.638 44.9474C816.754 44.5871 815.605 44.5328 814.916 44.8183C814.667 44.9203 814.187 45.2742 813.849 45.6048C812.671 46.7542 811.05 47.6325 809.177 48.1362C808.212 48.3958 807.716 48.4242 802.588 48.5042C797.486 48.5843 796.977 48.6127 796.232 48.8568C793.979 49.5917 792.878 50.9814 792.528 53.5231C792.211 55.831 791.706 56.9649 790.512 58.0446C789.352 59.0946 787.796 59.5286 786.229 59.2406C783.576 58.7511 782.232 56.6124 782.232 52.8838C782.232 51.4528 781.761 50.7011 780.862 50.7011C780.393 50.7011 779.977 50.9659 779.443 51.5987C776.441 55.1646 771.538 57.8884 766.051 59.0378C764.6 59.3413 764.066 59.3852 761.223 59.4291C758.465 59.4718 757.832 59.4434 756.612 59.2238ZM802.155 42.1707C805.017 41.7922 807.219 40.4827 808.15 38.6061C808.479 37.9435 808.525 37.7085 808.524 36.6882C808.524 35.717 808.473 35.4303 808.214 34.9446C807.428 33.4607 806.476 32.7129 804.553 32.0684L803.305 31.6513H799.26C795.384 31.6513 795.175 31.6642 794.237 31.9535C792.052 32.629 790.673 33.6725 789.944 35.2029C789.662 35.7945 789.604 36.098 789.604 37.0111C789.604 37.9913 789.653 38.2096 790.052 39.0555C790.867 40.7771 792.591 41.8529 795.04 42.1668C796.263 42.3244 800.978 42.3269 802.155 42.1707ZM830.033 41.069C832.843 40.3509 835.159 38.0133 834.902 36.1561C834.598 33.9592 832.27 32.833 829.317 33.4529C825.791 34.1917 823.264 37.0963 824.241 39.2828C824.91 40.7823 826.235 41.4552 828.272 41.3325C828.799 41.3002 829.591 41.1814 830.033 41.069Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+</g></g>
+<g transform="translate(0 -420)"><rect x="363" y="40" width="86" height="1.6" fill="white"/><defs><clipPath id="clip0_89_3">
+<rect width="107" height="35" fill="white" transform="translate(747 25)"/>
+</clipPath></defs></svg>
+<a href="../portfolio/" target="_top" aria-label="portfolio" style="left:3.6%;width:5.6%;top:21.5%;height:36%"></a>
+<a href="#" aria-current="page" aria-label="pêle-mêle" style="left:22.2%;width:6.2%;top:21.5%;height:36%"></a>
+<a href="../home-brute/" target="_top" aria-label="JPR, accueil" style="left:46.6%;width:6.9%;top:26%;height:46%"></a>
+<a href="#" aria-label="info" data-info style="left:75.1%;width:2.4%;top:21.5%;height:36%"></a>
+<a href="#" aria-label="contact" data-contact style="left:91.4%;width:5.1%;top:21.5%;height:36%"></a>
+</div></nav>
+<div class="mnav"><span><a href="../portfolio/" target="_top">portfolio</a><a href="#" aria-current="page">pêle-mêle</a></span><span><a href="#" data-info>info</a><a href="#" data-contact>contact</a></span></div>
+
+<main class="viewport" id="vp" tabindex="0" aria-label="Pêle-mêle : un grand tableau à explorer. Glisse ou utilise les flèches pour te déplacer.">
+  <div class="board" id="board">
+
+    <figure class="it px hero" style="--x:2500px;--y:1700px;--w:2000px" data-anim="pm:3:260">
+      <span class="lbl"><b>pêle-mêle.gif</b><i>358 × 268 · 1 bit · ×5,6</i></span>
+      <img draggable="false" src="a/pm-0.png" alt="« pêle-mêle » en lettres de rançon pixel, noir sur blanc, qui changent de motif" width="358" height="268">
+    </figure>
+
+    <figure class="it" style="--x:210px;--y:298px;--w:700px">
+      <span class="lbl"><b>hall.webp</b><i>1100 × 825</i></span>
+      <img draggable="false" src="a/lobby.webp" alt="Illustration couleur : moi avec un café devant une porte d'ascenseur violette à hublot" width="1100" height="825">
+    </figure>
+
+    <figure class="it" style="--x:245px;--y:1698px;--w:300px">
+      <span class="lbl"><b>cote.webp</b><i>étude</i></span>
+      <img draggable="false" src="a/mac-side.webp" alt="Photo de côté du Macintosh Classic II" width="560" height="692">
+    </figure>
+    <figure class="it" style="--x:875px;--y:1872px;--w:300px">
+      <span class="lbl"><b>dos.webp</b><i>étude</i></span>
+      <img draggable="false" src="a/mac-back.webp" alt="Photo de dos du Macintosh Classic II, avec ses ports" width="560" height="676">
+    </figure>
+
+    <figure class="it px" style="--x:280px;--y:3098px;--w:512px" data-anim="folio:4:150">
+      <span class="lbl"><b>nav-portfolio.gif</b><i>512 × 368</i></span>
+      <img draggable="false" src="a/folio-0.png" alt="« portfolio » en pixels, qui ondule" width="512" height="368">
+    </figure>
+
+    <figure class="it" style="--x:5705px;--y:262px;--w:380px">
+      <span class="lbl"><b>classic-ii.webp</b><i>1991</i></span>
+      <img draggable="false" src="a/mac-front.webp" alt="Macintosh Classic II de face, le hall à l'écran" width="700" height="916">
+    </figure>
+
+    <figure class="it" style="--x:5495px;--y:1592px;--w:760px">
+      <span class="lbl"><b>accueil.webp</b><i>1200 × 760</i></span>
+      <img draggable="false" src="a/home.webp" alt="Maquette de la page d'accueil : texte blanc sur noir et le Macintosh posé sur le texte" width="1200" height="760">
+    </figure>
+
+    <figure class="it px" style="--x:5635px;--y:2888px;--w:512px">
+      <span class="lbl"><b>hall-1bit.png</b><i>Atkinson · 512 × 386</i></span>
+      <img draggable="false" src="a/hall-1bit.png" alt="Le hall tramé en noir et blanc 1 bit" width="512" height="386">
+    </figure>
+
+    <section class="it" style="--x:1925px;--y:4095px;--w:640px" aria-label="Petit piano jouable">
+      <span class="lbl"><b>piano</b><i>touches A à K</i></span>
+      <div class="keys" id="keys"></div>
+    </section>
+
+    <figure class="it" style="--x:3325px;--y:4095px;--w:400px">
+      <span class="lbl"><b>piano.jpg</b><i>à venir</i></span>
+      <div class="slotph">[ moi, au piano ]</div>
+    </figure>
+
+    <p class="it txt" style="--x:4270px;--y:4095px;--w:560px">Essais, restes d’atelier, fausses pistes. Ce qui ne rentre pas dans un portfolio.</p>
+  </div>
+</main>
+
+<div class="hud l" aria-live="off">
+  <span id="coords">x 0 y 0</span>
+</div>
+<div class="hud r" role="group" aria-label="Zoom">
+  <button type="button" id="zOut" aria-label="Dézoomer">−</button>
+  <button type="button" id="zReset" aria-label="Revenir à 100 %">100 %</button>
+  <button type="button" id="zIn" aria-label="Zoomer">+</button>
+  <button type="button" id="zFit" aria-label="Tout voir">tout voir</button>
+</div>
+
+<script>
+(() => {
+  const BW = 7000, BH = 4900, HERO = { x: 3500, y: 2450 };
+  const vp = document.getElementById('vp'), board = document.getElementById('board');
+  const coords = document.getElementById('coords'), zReset = document.getElementById('zReset');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // caméra : coin haut-gauche de l'écran, en coordonnées du tableau, et zoom
+  const cam = { x: 0, y: 0, z: 1 };
+  let vx = 0, vy = 0, anim = null;
+  const clampZ = (z) => Math.max(0.15, Math.min(3, z));
+  const clampCam = () => {
+    const w = innerWidth / cam.z, h = innerHeight / cam.z, m = 300;
+    cam.x = Math.max(-m - Math.max(0, w - BW) / 2, Math.min(BW - w + m, cam.x));
+    cam.y = Math.max(-m - Math.max(0, h - BH) / 2, Math.min(BH - h + m, cam.y));
+  };
+  const render = () => {
+    clampCam();
+    board.style.transform = `scale(${cam.z}) translate(${-cam.x}px, ${-cam.y}px)`;
+    vp.style.setProperty('--z', cam.z);
+    const cx = Math.round(cam.x + innerWidth / cam.z / 2), cy = Math.round(cam.y + innerHeight / cam.z / 2);
+    coords.textContent = `x ${cx}  y ${cy}`;
+    zReset.textContent = Math.round(cam.z * 100) + ' %';
+  };
+  const zoomAt = (z, sx, sy) => {   // zoome en gardant le point (sx, sy) de l'écran immobile
+    const nz = clampZ(z), bx = cam.x + sx / cam.z, by = cam.y + sy / cam.z;
+    cam.z = nz; cam.x = bx - sx / nz; cam.y = by - sy / nz; render();
+  };
+  const flyTo = (tx, ty, tz, ms = 650) => {
+    cancelAnimationFrame(anim); vx = vy = 0;
+    const s = { ...cam }, t0 = performance.now(), d = reduce ? 1 : ms;
+    const e = (t) => 1 - Math.pow(1 - t, 3);
+    const step = (now) => {
+      const k = e(Math.min(1, (now - t0) / d));
+      cam.x = s.x + (tx - s.x) * k; cam.y = s.y + (ty - s.y) * k; cam.z = s.z + (tz - s.z) * k; render();
+      if (k < 1) anim = requestAnimationFrame(step);
+    };
+    anim = requestAnimationFrame(step);
+  };
+  const centerOn = (bx, by, z) => flyTo(bx - innerWidth / z / 2, by - innerHeight / z / 2, z);
+
+  // vue de départ : le titre remplit l'écran, les fragments dépassent sur les bords
+  const start = () => {
+    cam.z = clampZ(innerWidth < 640 ? innerWidth / 2150 : Math.min(innerWidth / 2700, innerHeight / 2100));
+    cam.x = HERO.x - innerWidth / cam.z / 2; cam.y = HERO.y - 40 - innerHeight / cam.z / 2; render();
+  };
+
+  // glisser pour se déplacer, avec élan ; pincer pour zoomer
+  const pts = new Map(); let last = null, pinch = null;
+  vp.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.keys')) return;
+    vp.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    cancelAnimationFrame(anim); vx = vy = 0;
+    last = { t: performance.now() };
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: cam.z }; }
+    vp.classList.add('dragging');
+  });
+  vp.addEventListener('pointermove', (e) => {
+    if (!pts.has(e.pointerId)) return;
+    const p = pts.get(e.pointerId); const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    if (pts.size === 2 && pinch) {
+      const [a, b] = [...pts.values()];
+      zoomAt(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2);
+      return;
+    }
+    cam.x -= dx / cam.z; cam.y -= dy / cam.z;
+    const now = performance.now(), dt = Math.max(1, now - last.t);
+    vx = 0.8 * (dx / dt) + 0.2 * vx; vy = 0.8 * (dy / dt) + 0.2 * vy; last.t = now;
+    render();
+  });
+  const up = (e) => {
+    if (!pts.has(e.pointerId)) return;
+    pts.delete(e.pointerId); if (pts.size < 2) pinch = null;
+    if (pts.size) return;
+    vp.classList.remove('dragging');
+    if (reduce || performance.now() - last.t > 80) return;
+    let px = vx * 16, py = vy * 16;
+    const glide = () => {
+      px *= 0.93; py *= 0.93; cam.x -= px / cam.z; cam.y -= py / cam.z; render();
+      if (Math.abs(px) + Math.abs(py) > 0.3) anim = requestAnimationFrame(glide);
+    };
+    anim = requestAnimationFrame(glide);
+  };
+  vp.addEventListener('pointerup', up); vp.addEventListener('pointercancel', up);
+
+  // molette / pavé : on se déplace ; avec Ctrl ou ⌘ (ou pincement du pavé), on zoome
+  vp.addEventListener('wheel', (e) => {
+    e.preventDefault(); cancelAnimationFrame(anim);
+    if (e.ctrlKey || e.metaKey) zoomAt(cam.z * Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY);
+    else { cam.x += e.deltaX / cam.z; cam.y += e.deltaY / cam.z; render(); }
+  }, { passive: false });
+
+  // double-clic : cadre l'élément visé (ou zoome sur le point)
+  vp.addEventListener('dblclick', (e) => {
+    if (e.target.closest('.keys')) return;
+    const it = e.target.closest('.it');
+    if (it) {
+      const x = parseFloat(it.style.getPropertyValue('--x')), y = parseFloat(it.style.getPropertyValue('--y'));
+      const w = it.offsetWidth, h = it.offsetHeight, z = clampZ(Math.min(innerWidth * .75 / w, innerHeight * .75 / h));
+      centerOn(x + w / 2, y + h / 2, z);
+    } else {
+      const bx = cam.x + e.clientX / cam.z, by = cam.y + e.clientY / cam.z; centerOn(bx, by, clampZ(cam.z * 1.6));
+    }
+  });
+
+  // clavier : flèches pour se déplacer, + − 0 pour le zoom
+  const mid = () => [innerWidth / 2, innerHeight / 2];
+  vp.addEventListener('keydown', (e) => {
+    const s = 140 / cam.z;
+    const k = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key];
+    if (k) { e.preventDefault(); flyTo(cam.x + k[0], cam.y + k[1], cam.z, 260); }
+    else if (e.key === '+' || e.key === '=') zoomAt(cam.z * 1.25, ...mid());
+    else if (e.key === '-') zoomAt(cam.z / 1.25, ...mid());
+    else if (e.key === '0') zoomAt(1, ...mid());
+  });
+  document.getElementById('zIn').onclick = () => zoomAt(cam.z * 1.25, ...mid());
+  document.getElementById('zOut').onclick = () => zoomAt(cam.z / 1.25, ...mid());
+  zReset.onclick = () => zoomAt(1, ...mid());
+  document.getElementById('zFit').onclick = () => { const z = clampZ(Math.min(innerWidth / BW, innerHeight / BH) * 0.92); centerOn(BW / 2, BH / 2, z); };
+
+  // gifs 1 bit animés
+  if (!reduce) board.querySelectorAll('[data-anim]').forEach((it) => {
+    const [name, n, ms] = it.dataset.anim.split(':'); const img = it.querySelector('img');
+    const frames = Array.from({ length: +n }, (_, i) => { const im = new Image(); im.src = `a/${name}-${i}.png`; return im.src; });
+    let i = 0; setInterval(() => { i = (i + 1) % frames.length; img.src = frames[i]; }, +ms);
+  });
+
+  // petit piano : un vrai son de piano, synthétisé (harmoniques légèrement désaccordées, marteau, résonance de la caisse)
+  const keysEl = document.getElementById('keys');
+  const NOTES = [['C', 261.63, 'a'], ['D', 293.66, 's'], ['E', 329.63, 'd'], ['F', 349.23, 'f'], ['G', 392.0, 'g'], ['A', 440.0, 'h'], ['B', 493.88, 'j'], ['C', 523.25, 'k']];
+  const BLACK = [[0, 277.18, 'w'], [1, 311.13, 'e'], [3, 369.99, 't'], [4, 415.3, 'y'], [5, 466.16, 'u']];
+  const LABEL = { C: 'do', D: 'ré', E: 'mi', F: 'fa', G: 'sol', A: 'la', B: 'si' };
+  let ac = null, out = null;
+  const audio = () => {
+    if (ac) return ac;
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3; comp.connect(ac.destination);
+    out = ac.createGain(); out.gain.value = 0.9; out.connect(comp);
+    // petite salle : une réverbération courte, fabriquée à partir de bruit qui s'éteint
+    const len = Math.floor(ac.sampleRate * 1.8), ir = ac.createBuffer(2, len, ac.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+    const verb = ac.createConvolver(); verb.buffer = ir; const wet = ac.createGain(); wet.gain.value = 0.16;
+    out.connect(verb).connect(wet).connect(comp);
+    return ac;
+  };
+  const PARTIALS = [1, 0.55, 0.36, 0.2, 0.13, 0.08, 0.05, 0.03];
+  const play = (f, btn) => {
+    try {
+      audio(); if (ac.state === 'suspended') ac.resume();
+      const t = ac.currentTime + 0.005, dur = 3.2 * Math.pow(261.63 / f, 0.35);
+      // filtre qui se referme : le son est brillant à l'attaque puis s'arrondit
+      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.6;
+      lp.frequency.setValueAtTime(Math.min(16000, f * 12), t); lp.frequency.exponentialRampToValueAtTime(Math.max(600, f * 2.5), t + 1.2);
+      const bus = ac.createGain(); bus.gain.value = 0.32; bus.connect(lp).connect(out);
+      PARTIALS.forEach((amp, k) => {
+        const n = k + 1, o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sine'; o.frequency.value = f * n * Math.sqrt(1 + 0.00035 * n * n);   // inharmonicité des cordes
+        o.detune.value = (k % 2 ? 1 : -1) * 1.5;
+        const d = dur / (1 + k * 0.7);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(amp, t + 0.004);
+        g.gain.exponentialRampToValueAtTime(amp * 0.35, t + 0.08 + 0.05 * k);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        o.connect(g).connect(bus); o.start(t); o.stop(t + d + 0.05);
+      });
+      // le marteau : un tout petit coup de bruit filtré
+      const nb = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.03), ac.sampleRate), nd = nb.getChannelData(0);
+      for (let i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * (1 - i / nd.length);
+      const ns = ac.createBufferSource(), bp = ac.createBiquadFilter(), ng = ac.createGain();
+      ns.buffer = nb; bp.type = 'bandpass'; bp.frequency.value = Math.min(8000, f * 6); bp.Q.value = 1.2; ng.gain.value = 0.12;
+      ns.connect(bp).connect(ng).connect(out); ns.start(t);
+    } catch (e) { /* pas de son, pas grave */ }
+    btn.classList.add('on'); setTimeout(() => btn.classList.remove('on'), 160);
+  };
+  const byKey = {};
+  NOTES.forEach(([n, f, k]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'white'; b.textContent = LABEL[n];
+    b.setAttribute('aria-label', `${LABEL[n]} (touche ${k.toUpperCase()})`);
+    b.addEventListener('pointerdown', (e) => { e.stopPropagation(); play(f, b); });
+    b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(f, b); } });
+    keysEl.appendChild(b); byKey[k] = [f, b];
+  });
+  BLACK.forEach(([i, f, k]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'black';
+    b.style.left = `calc(${(i + 1) * 12.5}% - 3.5%)`; b.setAttribute('aria-label', `dièse (touche ${k.toUpperCase()})`);
+    b.addEventListener('pointerdown', (e) => { e.stopPropagation(); play(f, b); });
+    keysEl.appendChild(b); byKey[k] = [f, b];
+  });
+  addEventListener('keydown', (e) => {
+    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    const hit = byKey[e.key.toLowerCase()]; if (hit) play(...hit);
+  });
+
+  addEventListener('resize', render);
+  start();
+  document.fonts && document.fonts.ready.then(render);
+})();
+</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="navMorph" x="-20%" y="-40%" width="140%" height="180%" color-interpolation-filters="sRGB"><feTurbulence id="navNoise" type="fractalNoise" baseFrequency="0.04 0.055" numOctaves="1" seed="7" result="n"/><feDisplacementMap id="navDisp" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<script>
+/* petit logo JPR du menu : au survol, une ondulation liquide lente et douce (comme le grand logo de l'accueil) */
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const g = document.getElementById('navLogo') || document.querySelector('.jlogo .fx');
+  const hit = document.querySelector('a[aria-label="JPR, accueil"]');
+  const nn = document.getElementById('navNoise'), nd = document.getElementById('navDisp');
+  if (!g || !hit) return;
+  let h = 0, hT = 0, raf = 0, last = 0; const t0 = performance.now();
+  const step = (now) => {
+    const dt = Math.min(50, now - (last || now)); last = now;
+    const tt = (now - t0) / 1000;
+    h += (hT - h) * (1 - Math.pow(1 - 0.045, dt / 16.67));   // montée et retombée très douces
+    const e = h * h * (3 - 2 * h);
+    nn.setAttribute('baseFrequency', (0.04 + 0.006 * Math.sin(tt * 0.55)).toFixed(4) + ' ' + (0.055 + 0.006 * Math.cos(tt * 0.45)).toFixed(4));
+    nd.setAttribute('scale', (e * (2.4 + 0.6 * Math.sin(tt * 0.8))).toFixed(2));
+    if (hT === 0 && h < 0.005) { g.style.filter = ''; raf = 0; last = 0; return; }   // au repos : logo net, sans filtre
+    raf = requestAnimationFrame(step);
+  };
+  const on = (v) => { hT = v; if (v) g.style.filter = 'url(#navMorph)'; if (!raf) raf = requestAnimationFrame(step); };
+  hit.addEventListener('pointerenter', () => on(1)); hit.addEventListener('pointerleave', () => on(0));
+  hit.addEventListener('focus', () => on(1)); hit.addEventListener('blur', () => on(0));
+})();
+</script>
+
+<style>
+  /* contact : plein écran noir, l'adresse en très grand ; cache temporairement le reste de la page */
+  .jcopy { position: fixed; inset: 0; z-index: 9000; background: #000; color: #fff; display: flex; flex-direction: column; justify-content: center;
+    padding: 0 max(16px, calc(65 / 1600 * min(100vw, 1600px) + max(0px, (100vw - 1600px) / 2)));
+    font-family: "PP Neue Montreal", "Host Grotesk", "Helvetica Neue", Arial, sans-serif; cursor: pointer;
+    opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s .35s; }
+  .jcopy.on { opacity: 1; visibility: visible; transition: opacity .35s ease; }
+  /* « Copié » : bien visible, lettres qui montent une à une, puis un trait qui se trace dessous */
+  .jcopy .jlb { position: relative; display: inline-block; align-self: flex-start; font-size: clamp(22px, 2.8vw, 44px); line-height: 1.1; font-weight: 400; color: #fff; letter-spacing: -.02em; padding-bottom: .18em; }
+  .jcopy .jlb b { display: inline-block; font-weight: inherit; opacity: 0; translate: 0 .5em; transition: opacity .35s, translate .5s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--i) * 45ms + 80ms); }
+  .jcopy.on .jlb b { opacity: 1; translate: 0 0; }
+  .jcopy .jlb::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: .06em; min-height: 2px; background: #fff; transform: scaleX(0); transform-origin: 0 50%; transition: transform .5s cubic-bezier(.6,0,.2,1) .45s; }
+  .jcopy.on .jlb::after { transform: scaleX(1); }
+  .jcopy .tm { position: absolute; left: max(16px, calc(65 / 1600 * min(100vw, 1600px) + max(0px, (100vw - 1600px) / 2))); bottom: 28px; font-size: 16px; line-height: 1; font-weight: 400; color: rgba(255,255,255,.6); font-variant-numeric: tabular-nums; }
+  .jcopy .em { display: block; margin-top: .35em; font-size: clamp(34px, 8.4vw, 150px); font-weight: 400; line-height: 1; letter-spacing: -.035em;
+    color: #fff; text-decoration: none; overflow-wrap: anywhere; }
+  .jcopy .em:hover { text-decoration: underline; text-decoration-thickness: .04em; text-underline-offset: .12em; }
+  .jcopy .em { translate: 0 18px; transition: translate .6s cubic-bezier(.2,.8,.2,1); }
+  .jcopy.on .em { translate: 0 0; }
+  .jcopy .x { position: absolute; top: 24px; right: max(16px, calc(65 / 1600 * min(100vw, 1600px) + max(0px, (100vw - 1600px) / 2))); font-size: 16px; line-height: 1; font-weight: 400; color: rgba(255,255,255,.6); background: none; border: 0; cursor: pointer; padding: 8px 0; }
+  .jcopy .x:hover { color: #fff; }
+  .jcopy .bar { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: #fff; transform-origin: 0 50%; }
+  .jcopy.on .bar { animation: jtbar var(--dur, 4s) linear forwards; }
+  .jcopy.hold .bar { animation-play-state: paused; }
+  @keyframes jtbar { to { transform: scaleX(0); } }
+</style>
+<script>
+/* menu : « contact » copie l'adresse courriel et l'affiche en très grand, plein écran (clic, Échap ou quelques secondes : retour) ; « info » arrive bientôt */
+(() => {
+  const EMAIL = 'info@jprousseau.com', DUR = 5000;
+  const t = document.createElement('div'); t.className = 'jcopy'; t.setAttribute('role', 'dialog'); t.setAttribute('aria-live', 'polite'); t.setAttribute('aria-modal', 'true');
+  document.body.appendChild(t);
+  let hide = 0, left = DUR, t0 = 0;   // DUR : 4 s
+  const close = () => { clearTimeout(hide); clearInterval(tick); t.classList.remove('on', 'hold'); };
+  let tick = 0;
+  const arm = (ms) => { clearTimeout(hide); t0 = performance.now(); left = ms; hide = setTimeout(close, ms);
+    clearInterval(tick); const upd = () => { const tm = t.querySelector('.tm'); if (!tm) return;
+      const r = Math.max(0, left - (performance.now() - t0)); tm.textContent = `Fermeture dans ${Math.ceil(r / 1000)} s`; };
+    upd(); tick = setInterval(upd, 100); };
+  const em = () => t.querySelector('.em');
+  t.addEventListener('pointerover', (e) => { if (e.target.closest('.em') && !t.classList.contains('hold')) { clearTimeout(hide); clearInterval(tick); left -= performance.now() - t0; t.classList.add('hold'); const tm = t.querySelector('.tm'); if (tm) tm.textContent = 'En pause'; } });
+  t.addEventListener('pointerout', (e) => { if (e.target.closest('.em') && t.classList.contains('hold')) { t.classList.remove('hold'); arm(Math.max(900, left)); } });
+  t.addEventListener('click', (e) => { if (!e.target.closest('a.em')) close(); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && t.classList.contains('on')) close(); });
+  const show = (label, main) => {
+    t.classList.remove('on', 'hold'); void t.offsetWidth;   // rejoue l'animation
+    const L = [...label].map((c, i) => `<b style="--i:${i}">${c}</b>`).join('');
+    t.innerHTML = `<button class="x" type="button" aria-label="Fermer">Fermer ×</button><span class="jlb" aria-label="${label}">${L}</span>${main}<span class="tm" aria-hidden="true"></span><i class="bar"></i>`;
+    t.style.setProperty('--dur', DUR + 'ms');
+    t.classList.add('on'); arm(DUR);
+  };
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(EMAIL); return true; } catch (e) {}
+    try { const ta = document.createElement('textarea'); ta.value = EMAIL; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy'); ta.remove(); return ok; } catch (e) { return false; }
+  };
+  const mail = `<a class="em" href="mailto:${EMAIL}">${EMAIL}</a>`;
+  document.querySelectorAll('a[data-contact]').forEach((a) => {
+    a.href = 'mailto:' + EMAIL; a.removeAttribute('target');
+    a.addEventListener('click', async (e) => {
+      e.preventDefault(); e.stopImmediatePropagation();
+      const ok = await copy();
+      show(ok ? 'Copié' : 'Écris-moi', mail);
+    }, true);
+  });
+  document.querySelectorAll('a[data-info]').forEach((a) => {
+    a.addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation(); show('Info', '<span class="em">Bientôt ici</span>'); }, true);
+  });
+})();
+</script>
+
+<!-- grille de mise en page (5 colonnes de 278, gouttières de 20, marges de 65, sur 1600) : cachée ; touche G pour l'afficher ou la cacher -->
+<style>
+  .jgrid { position: fixed; inset: 0; z-index: 99999; pointer-events: none; display: none;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  html.jgrid-on .jgrid { display: block; }
+  .jgrid .in { position: relative; max-width: 1600px; height: 100%; margin: 0 auto; }
+  .jgrid i { position: absolute; top: 0; bottom: 0; background: rgba(255,40,40,.10); border-left: 1px solid rgba(255,40,40,.8); border-right: 1px solid rgba(255,40,40,.8); box-sizing: border-box; }
+  .jgrid b { position: absolute; top: 64px; left: 4px; font: 400 10px/1.2 ui-monospace, Menlo, monospace; color: #ff3030; }
+  .jgrid .c { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: rgba(255,40,40,.5); }
+</style>
+<script>
+(() => {
+  const g = document.createElement('div'); g.className = 'jgrid'; g.setAttribute('aria-hidden', 'true');
+  g.innerHTML = '<div class="in">' + [65, 363, 661, 959, 1257].map((x, k) =>
+    `<i style="left:${(x / 16).toFixed(4)}%;width:${(278 / 16).toFixed(4)}%"><b>col ${k + 1}</b></i>`).join('') + '<span class="c"></span></div>';
+  document.body.appendChild(g);
+  const root = document.documentElement;
+  try { if (localStorage.getItem('jgrid') === '1') root.classList.add('jgrid-on'); } catch (e) {}
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'g' && e.key !== 'G') return;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea, [contenteditable]')) return;
+    const on = root.classList.toggle('jgrid-on');
+    try { localStorage.setItem('jgrid', on ? '1' : '0'); } catch (e2) {}
+  });
+})();
+</script>
+
+</body></html>

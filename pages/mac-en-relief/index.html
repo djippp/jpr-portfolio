@@ -1,0 +1,250 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Mac en relief</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  /* Layout: one centered stage, the Mac is a real 3D box (front image + sides, top, back); one control strip below. */
+  :root {
+    --bg: #E8E6EC;
+    --fg: #2A2631;
+    --muted: #77727F;
+    --accent: #8E2FB0;
+    --shadow: rgba(40, 30, 55, .38);
+    --beige: 217, 204, 176;     /* plastique du boîtier (RGB) */
+    --font-ui: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #16141B; --fg: #ECE8F2; --muted: #9A94A6; --accent: #C77DE6;
+      --shadow: rgba(0, 0, 0, .65); color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #16141B; --fg: #ECE8F2; --muted: #9A94A6; --accent: #C77DE6;
+    --shadow: rgba(0, 0, 0, .65); color-scheme: dark;
+  }
+
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--fg);
+    font-family: var(--font-ui);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0;
+    display: grid; grid-template-rows: 1fr auto;
+    overflow: hidden;
+  }
+
+  /* ---------- scène 3D ---------- */
+  .stage { display: grid; place-items: center; min-height: 0; touch-action: none; }
+  .wrap {
+    position: relative;
+    width: min(100%, 880px, calc((100dvh - 120px) * 1.5));
+    perspective: var(--persp, 1100px);
+  }
+
+  .mac {
+    position: relative;
+    width: 100%; aspect-ratio: 1536 / 1024;
+    transform-style: preserve-3d;
+    /* on pivote autour du centre du volume, pas de la façade */
+    transform:
+      translateZ(calc(var(--u) * -18))
+      rotateX(calc(var(--rx, 0) * 1deg))
+      rotateY(calc(var(--ry, 0) * 1deg))
+      translateZ(calc(var(--u) * 18));
+    will-change: transform;
+  }
+  .mac img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    max-width: none; user-select: none; -webkit-user-drag: none; pointer-events: none;
+  }
+
+  /* bord arrondi de la façade : tranches de la silhouette */
+  .mac .slice { transform: translateZ(calc(var(--i) * var(--u) * -0.4)); }
+
+  /* ---------- le volume ---------- */
+  .face { position: absolute; backface-visibility: visible; }
+  /* rectangle intérieur de la façade, en % de l'image (1536 × 1024) */
+  .face.left, .face.right, .face.back { top: 2.4%; height: 90.8%; }
+  .face.top, .face.bottom, .face.back { left: 14.6%; width: 70.9%; }
+  .face.left, .face.right { width: calc(var(--u) * var(--depth)); transform-origin: 0 50%; }
+  .face.top, .face.bottom { height: calc(var(--u) * var(--depth)); transform-origin: 50% 0; }
+
+  .face.left   { left: 14.6%;  transform: translateZ(calc(var(--u) * -3)) rotateY(90deg); }
+  .face.right  { left: 85.45%; transform: translateZ(calc(var(--u) * -3)) rotateY(90deg); }
+  .face.top    { top: 2.4%;    transform: translateZ(calc(var(--u) * -3)) rotateX(-90deg); }
+  .face.bottom { top: 93.2%;   transform: translateZ(calc(var(--u) * -3)) rotateX(-90deg); }
+  .face.back   { transform: translateZ(calc(var(--u) * (-3 - var(--depth)))); }
+
+  /* plastique : dégradé vers l'arrière + éclairage dynamique (--l*) calculé en JS */
+  .face.left, .face.right {
+    background:
+      linear-gradient(90deg, rgba(255,255,255,.10), rgba(0,0,0,.18) 85%, rgba(0,0,0,.28)),
+      rgb(var(--beige));
+  }
+  .face.left  { filter: brightness(var(--lL, .8)); }
+  .face.right { filter: brightness(var(--lR, .6)); }
+  .face.top {
+    background:
+      /* fentes d'aération sur le dessus, vers l'arrière */
+      repeating-linear-gradient(90deg, transparent 0 1.6%, rgba(60,48,30,.45) 1.6% 2.4%, transparent 2.4% 4%)
+        50% 78% / 64% 9% no-repeat,
+      /* poignée creusée */
+      linear-gradient(rgba(70,58,40,.35), rgba(255,255,255,.15)) 50% 22% / 46% 7% no-repeat,
+      linear-gradient(180deg, rgba(255,255,255,.12), rgba(0,0,0,.2)),
+      rgb(var(--beige));
+    filter: brightness(var(--lT, .95));
+  }
+  .face.bottom { background: rgb(var(--beige)); filter: brightness(.38); }
+  .face.back {
+    background:
+      radial-gradient(70% 60% at 50% 40%, rgba(255,255,255,.08), transparent),
+      rgb(var(--beige));
+    filter: brightness(.55);
+    border-radius: 2.5% / 3.5%;
+  }
+
+  /* ---------- l'écran en retrait ---------- */
+  .screen, .glare { position: absolute; left: 19.531%; top: 8.301%; width: 60.872%; height: 67.383%; }
+  .screen { transform: translateZ(calc(var(--u) * -3.6)); }
+  .screen img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .screen::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    -webkit-mask: url(mac3d/glass-mask.png) center / 100% 100% no-repeat;
+            mask: url(mac3d/glass-mask.png) center / 100% 100% no-repeat;
+    background: radial-gradient(120% 110% at 50% 50%, transparent 58%, rgba(0,0,0,.35) 100%);
+  }
+  .glare {
+    transform: translateZ(calc(var(--u) * -0.6));
+    pointer-events: none;
+    -webkit-mask: url(mac3d/glass-mask.png) center / 100% 100% no-repeat;
+            mask: url(mac3d/glass-mask.png) center / 100% 100% no-repeat;
+    background:
+      radial-gradient(55% 50% at var(--gx, 30%) var(--gy, 20%), rgba(255,255,255,.34), rgba(255,255,255,0) 70%),
+      linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,0) 45%);
+    mix-blend-mode: screen;
+  }
+  .case { transform: translateZ(0); }
+
+  /* ombre portée au sol */
+  .floor {
+    position: absolute; left: 10%; right: 10%; bottom: -6%; height: 16%;
+    background: radial-gradient(closest-side, var(--shadow), transparent);
+    filter: blur(8px);
+    transform: translateX(calc(var(--ry, 0) * -0.6%)) scaleX(calc(1 + var(--rx, 0) * 0.01));
+  }
+
+  /* ---------- contrôle ---------- */
+  .bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: 10px 18px;
+    padding-block: 14px max(18px, env(safe-area-inset-bottom, 0px));
+    font-size: 12px; color: var(--muted); letter-spacing: .02em;
+  }
+  .bar label { text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
+  .bar output { color: var(--fg); font-variant-numeric: tabular-nums; min-width: 3.5ch; display: inline-block; }
+  input[type="range"] { accent-color: var(--accent); width: 140px; max-width: 40vw; }
+  input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+</style>
+
+<main class="stage" id="stage">
+  <div class="wrap" id="wrap">
+    <div class="floor" aria-hidden="true"></div>
+    <div class="mac" id="mac" role="img" aria-label="Macintosh rétro en volume avec une scène illustrée à l'écran, qui s'incline vers le curseur">
+      <div class="face back"></div>
+      <div class="face bottom"></div>
+      <div class="face top"></div>
+      <div class="face left"></div>
+      <div class="face right"></div>
+      <!-- tranches du bord arrondi générées en JS -->
+      <div class="screen"><img src="mac3d/screen.webp" alt="" decoding="async"></div>
+      <div class="glare"></div>
+      <img class="case" src="mac3d/case.webp" alt="" decoding="async">
+    </div>
+  </div>
+</main>
+
+<div class="bar">
+  <label for="max">Inclinaison max</label>
+  <input id="max" type="range" min="0" max="30" step="1" value="18">
+  <output id="maxOut" for="max">18°</output>
+  <label for="depth">Profondeur</label>
+  <input id="depth" type="range" min="10" max="70" step="1" value="42">
+  <output id="depthOut" for="depth">42</output>
+</div>
+
+<script>
+(() => {
+  const mac = document.getElementById('mac');
+  const wrap = document.getElementById('wrap');
+  const root = document.documentElement;
+  const maxIn = document.getElementById('max'), maxOut = document.getElementById('maxOut');
+  const depIn = document.getElementById('depth'), depOut = document.getElementById('depthOut');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Bord arrondi de la façade : 9 copies de la silhouette, assombries vers l'arrière
+  const SLICES = 9;
+  const frag = document.createDocumentFragment();
+  for (let i = SLICES; i >= 1; i--) {
+    const img = new Image();
+    img.src = 'mac3d/side.png'; img.alt = ''; img.className = 'slice';
+    img.style.setProperty('--i', i);
+    img.style.filter = `brightness(${(1.05 - i * 0.035).toFixed(3)})`;
+    frag.appendChild(img);
+  }
+  mac.querySelector('.screen').before(frag);
+
+  // --u = 1 % de la largeur ; perspective proportionnelle à la taille
+  const setUnit = () => {
+    const w = mac.clientWidth;
+    mac.style.setProperty('--u', (w / 100) + 'px');
+    wrap.style.setProperty('--persp', Math.round(w * 1.25) + 'px');
+  };
+  new ResizeObserver(setUnit).observe(mac);
+  setUnit();
+
+  const setDepth = () => { mac.style.setProperty('--depth', depIn.value); depOut.textContent = depIn.value; };
+  depIn.addEventListener('input', setDepth); setDepth();
+
+  let MAX = +maxIn.value * (reduce ? 0.5 : 1);
+  maxIn.addEventListener('input', () => {
+    maxOut.textContent = maxIn.value + '°';
+    MAX = +maxIn.value * (reduce ? 0.5 : 1);
+  });
+
+  // Pose de repos légèrement de 3/4 pour qu'on voie le volume dès l'arrivée
+  const REST = { x: -0.35, y: -0.3 };
+  let tx = REST.x, ty = REST.y, cx = 0.6, cy = 0.1;
+  addEventListener('pointermove', (e) => {
+    tx = Math.max(-1, Math.min(1, (e.clientX / innerWidth) * 2 - 1));
+    ty = Math.max(-1, Math.min(1, (e.clientY / innerHeight) * 2 - 1));
+  }, { passive: true });
+  const rest = () => { tx = REST.x; ty = REST.y; };
+  document.addEventListener('pointerleave', rest);
+  addEventListener('blur', rest);
+  addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') rest(); });
+
+  let last = performance.now();
+  const tick = (now) => {
+    const dt = Math.min(64, now - last); last = now;
+    const k = 1 - Math.pow(1 - 0.08, dt / 16.67);
+    cx += (tx - cx) * k; cy += (ty - cy) * k;
+    const ry = cx * MAX, rx = -cy * MAX * 0.75;
+    root.style.setProperty('--ry', ry.toFixed(3));
+    root.style.setProperty('--rx', rx.toFixed(3));
+    // Lumière venant du haut-gauche : chaque face s'éclaire selon son orientation
+    const s = Math.sin(ry * Math.PI / 180), t = Math.sin(rx * Math.PI / 180);
+    mac.style.setProperty('--lL', (0.86 + s * 0.5).toFixed(3));
+    mac.style.setProperty('--lR', (0.58 - s * 0.5).toFixed(3));
+    mac.style.setProperty('--lT', (0.98 + t * 0.4).toFixed(3));
+    mac.style.setProperty('--gx', (30 + cx * 35).toFixed(1) + '%');
+    mac.style.setProperty('--gy', (20 + cy * 30).toFixed(1) + '%');
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+})();
+</script>
+
+</body></html>

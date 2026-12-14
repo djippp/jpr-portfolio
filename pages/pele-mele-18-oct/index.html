@@ -1,0 +1,464 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>JPR Pêle-mêle</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Pixelify+Sans:wght@400;700&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+  /* Layout: a 4400 × 3000 board, panned and zoomed like a design canvas; nav from the mockup on top,
+     coordinates, zoom and a minimap at the bottom. Single light look by choice: the mockup is off-white. */
+  :root {
+    --paper: #FAFAFA;       /* fond de la maquette */
+    --ink: #0A0A0A;
+    --dot: #D9D9D9;         /* grille de points du tableau */
+    --muted: #8A8A8A;
+    --yellow: #F6C543; --coral: #F2665A; --purple: #8E2FB0; --blue: #6F86E8; --plum: #2A1035;
+    --grot: "Host Grotesk", "Helvetica Neue", Arial, sans-serif;
+    --px: "Pixelify Sans", "Chicago", "Geneva", ui-monospace, monospace;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    color-scheme: light;
+  }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink); font-family: var(--grot);
+    overflow: hidden; overscroll-behavior: none;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0;
+  }
+
+  /* ---------- nav de la maquette ---------- */
+  .nav {
+    position: fixed; z-index: 20; left: 0; right: 0; top: 0;
+    display: grid; grid-template-columns: 1fr 1fr auto 1fr 1fr; align-items: center;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) max(28px, env(safe-area-inset-right, 0px)) 14px max(28px, env(safe-area-inset-left, 0px));
+    font: 400 clamp(14px, 1.15vw, 18px)/1 var(--grot); pointer-events: none;
+  }
+  .nav a { color: var(--ink); text-decoration: none; pointer-events: auto; justify-self: start; padding: 4px 0; }
+  .nav a:nth-child(2) { justify-self: center; }
+  .nav a:nth-child(4) { justify-self: center; }
+  .nav a:last-child { justify-self: end; }
+  .nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  .nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
+  .nav a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  .nav .logo svg { display: block; width: clamp(70px, 6vw, 104px); height: auto; }
+
+  /* ---------- le tableau ---------- */
+  .viewport {
+    position: fixed; inset: 0; overflow: hidden; cursor: grab; touch-action: none;
+    background-image: radial-gradient(var(--dot) 1.1px, transparent 1.5px);
+    background-size: calc(28px * var(--z, 1)) calc(28px * var(--z, 1));
+    background-position: var(--bx, 0) var(--by, 0);
+  }
+  .viewport.dragging { cursor: grabbing; }
+  .viewport:focus-visible { outline: none; }
+  .board { position: absolute; left: 0; top: 0; width: 4400px; height: 3000px; transform-origin: 0 0; will-change: transform; }
+
+  .it {
+    position: absolute; left: var(--x); top: var(--y); width: var(--w);
+    transform: rotate(var(--r, 0deg)); transition: transform .35s cubic-bezier(.2, .8, .2, 1.3), filter .35s;
+  }
+  .it:hover { transform: rotate(calc(var(--r, 0deg) * .3)) translateY(-6px) scale(1.015); z-index: 5; }
+  .it img { display: block; width: 100%; height: auto; max-width: none; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+  .cap { margin-top: 10px; font: 400 15px/1.3 var(--grot); color: var(--ink); }
+  .cap b { font-weight: 500; }
+  .cap .n { font: 400 12px/1 var(--mono); color: var(--muted); margin-right: 8px; }
+
+  /* polaroïd */
+  .pola { background: #fff; padding: 14px 14px 18px; box-shadow: 0 1px 0 rgba(0,0,0,.06), 0 18px 40px -18px rgba(0,0,0,.35); }
+  .pola .cap { margin-top: 12px; font-family: var(--px); font-size: 18px; }
+  /* scotch */
+  .tape::before {
+    content: ""; position: absolute; left: 50%; top: -14px; width: 110px; height: 30px; translate: -50% 0; rotate: -4deg;
+    background: rgba(246, 197, 67, .72); mix-blend-mode: multiply;
+  }
+  .tape.c::before { background: rgba(242, 102, 90, .6); rotate: 5deg; }
+  /* écran 1 bit encadré, comme sur le Mac */
+  .bit { background: #1a1a1c; padding: 14px; border-radius: 14px; box-shadow: 0 18px 40px -20px rgba(0,0,0,.5); }
+  .bit img { image-rendering: pixelated; border-radius: 6px; }
+  .bit .cap { color: #d9d9d4; font: 400 12px/1 var(--mono); margin-top: 10px; }
+  /* objets détourés */
+  .cut img { filter: drop-shadow(0 24px 24px rgba(0,0,0,.22)); }
+
+  /* mockup navigateur */
+  .browser { background: #fff; border: 1.5px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); }
+  .browser .bar { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-bottom: 1.5px solid var(--ink); font: 400 12px/1 var(--mono); }
+  .browser .bar i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--ink); }
+  .browser .bar span { margin-left: 10px; padding: 5px 10px; background: #f0f0f0; flex: 1; border-radius: 6px; color: #555; }
+  /* mockup téléphone */
+  .phone { background: #111; border-radius: 46px; padding: 12px; box-shadow: 0 30px 50px -24px rgba(0,0,0,.55), inset 0 0 0 2px #333; }
+  .phone .glass { position: relative; border-radius: 36px; overflow: hidden; aspect-ratio: 9 / 19.5; background: #000; }
+  .phone .glass img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 22% 50%; }
+  .phone .glass::before { content: ""; position: absolute; z-index: 2; left: 50%; top: 10px; width: 34%; height: 22px; translate: -50% 0; background: #000; border-radius: 20px; }
+
+  /* post-it */
+  .note {
+    padding: 22px 22px 26px; font: 400 24px/1.15 var(--px); color: var(--plum);
+    background: var(--yellow); box-shadow: 0 16px 26px -16px rgba(0,0,0,.4);
+  }
+  .note.c { background: #FF8E83; } .note.b { background: #A9B8F3; }
+  .note small { display: block; margin-top: 12px; font: 400 12px/1 var(--mono); opacity: .7; }
+
+  /* gros texte */
+  .quote { font: 500 clamp(56px, 6vw, 92px)/.95 var(--grot); letter-spacing: -.035em; }
+  .quote em { font-style: normal; background: var(--ink); color: var(--paper); padding: 0 .12em; }
+
+  /* gamme de couleurs */
+  .swatch { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .swatch div { aspect-ratio: 3 / 5; display: flex; align-items: flex-end; padding: 8px; font: 400 11px/1.2 var(--mono); }
+
+  /* piano jouable */
+  .piano { background: var(--plum); border-radius: 18px; padding: 18px 18px 20px; box-shadow: 0 24px 40px -20px rgba(0,0,0,.6); }
+  .piano .top { display: flex; justify-content: space-between; align-items: baseline; color: #F7EBD8; font: 700 20px/1 var(--px); margin-bottom: 14px; }
+  .piano .top span { font: 400 11px/1 var(--mono); color: #c9b6e4; }
+  .keys { position: relative; display: flex; height: 180px; touch-action: none; }
+  .keys button { font: inherit; cursor: pointer; padding: 0; }
+  .white { flex: 1; background: #F7EBD8; border: 2px solid var(--plum); border-radius: 0 0 8px 8px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px !important; font: 700 13px/1 var(--px) !important; color: var(--plum); }
+  .black { position: absolute; top: 0; width: 7%; height: 60%; background: #111; border: 2px solid var(--plum); border-radius: 0 0 6px 6px; z-index: 2; }
+  .white.on { background: var(--yellow); } .black.on { background: var(--purple); }
+  .keys button:focus-visible { outline: 3px dashed var(--yellow); outline-offset: -5px; }
+
+  /* emplacement photo à venir */
+  .slotph { aspect-ratio: 4 / 5; border: 2px dashed #bbb; display: grid; place-items: center; text-align: center; color: var(--muted); background: repeating-linear-gradient(45deg, #f2f2f2 0 10px, #fafafa 10px 20px); font: 400 15px/1.3 var(--grot); }
+  .slotph svg { width: 70%; height: auto; display: block; margin: 0 auto 12px; }
+
+  .stamp { width: var(--w); }
+  .stamp svg { display: block; width: 100%; height: auto; }
+
+  /* ---------- interface du tableau ---------- */
+  .hud {
+    position: fixed; z-index: 20; bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    display: flex; gap: 8px; align-items: center; font: 400 12px/1 var(--mono);
+  }
+  .hud.l { left: max(18px, env(safe-area-inset-left, 0px)); }
+  .hud.r { right: max(18px, env(safe-area-inset-right, 0px)); align-items: flex-end; }
+  .chip { background: var(--ink); color: var(--paper); padding: 9px 12px; border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .chip.light { background: #fff; color: var(--ink); border: 1.5px solid var(--ink); }
+  .zoom { display: flex; background: #fff; border: 1.5px solid var(--ink); border-radius: 999px; overflow: hidden; }
+  .zoom button { font: 400 13px/1 var(--mono); background: none; border: 0; padding: 8px 12px; cursor: pointer; color: var(--ink); min-width: 38px; font-variant-numeric: tabular-nums; }
+  .zoom button:hover { background: var(--yellow); }
+  .zoom button:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+  .mini { position: relative; width: 176px; aspect-ratio: 4400 / 3000; background: #fff; border: 1.5px solid var(--ink); cursor: pointer; }
+  .mini i { position: absolute; background: #cfcfcf; }
+  .mini .vp { position: absolute; z-index: 2; border: 2px solid var(--coral); background: rgba(242,102,90,.08); pointer-events: none; }
+  @media (max-width: 640px) {
+    .nav { display: flex; flex-wrap: wrap; justify-content: space-between; row-gap: 10px; }
+    .nav .logo { order: -1; flex-basis: 100%; display: flex; justify-content: center; }
+    .nav a { justify-self: auto; }
+    .mini { display: none; } .hud.l .chip.light { display: none; }
+    .hud.r { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+  }
+  @media (prefers-reduced-motion: reduce) { .it { transition: none; } }
+</style>
+
+<nav class="nav" aria-label="Navigation">
+  <a href="#">folio</a>
+  <a href="#" aria-current="page">pele mele</a>
+  <a class="logo" href="#" aria-label="JPR, accueil"><svg viewBox="747 25 107 35" aria-hidden="true"><path fill-rule="evenodd" fill="#0A0A0A" d="M756.612 59.2238C751.925 58.3817 748.883 56.3812 747.928 53.5127C747.517 52.2806 747.459 51.4127 747.706 50.1716C748.33 47.0345 750.663 44.6581 754.177 43.5797C754.974 43.3356 755.445 43.2801 756.721 43.2814C759.109 43.2852 759.961 43.6262 763.507 46.0013C764.081 46.3849 765.02 46.8886 765.594 47.1184C766.572 47.5098 766.739 47.5369 768.215 47.5369H769.79L770.908 46.988C773.279 45.8256 774.731 43.3679 774.706 40.5627C774.68 37.7446 773.173 35.4225 770.618 34.2666C770.152 34.0561 769.356 33.6945 768.85 33.4633C767.639 32.9118 767.005 32.341 766.552 31.3943C765.862 29.9491 766.132 28.3889 767.269 27.2653C768.67 25.8808 770.107 25.5166 774.181 25.5166C776.552 25.5166 777.124 25.5553 778 25.7775C779.785 26.2295 781.021 27.2007 781.744 28.7221C782.186 29.6546 783.085 30.0162 783.911 29.5939C784.109 29.4919 784.608 29.0295 785.019 28.5672C786.355 27.0613 788.389 25.9945 790.586 25.6496C791.29 25.5398 793.869 25.5114 799.848 25.5476C807.81 25.5967 808.173 25.6096 809.13 25.8731C812.971 26.9295 815.025 28.8113 815.954 32.124C816.219 33.0655 816.727 33.524 817.506 33.5227C818.155 33.5227 818.395 33.3677 819.682 32.1253C821.455 30.4114 823.585 28.9482 826.188 27.6566C833.122 24.2148 839.95 25.0529 843.036 29.7244C843.928 31.074 844.276 32.319 844.276 34.1697C844.277 35.3902 844.223 35.8164 843.969 36.559C843.4 38.2315 842.859 39.0258 841.135 40.7216C839.448 42.3812 839.254 42.7079 839.444 43.5681C839.551 44.0485 840.18 44.6426 841.016 45.0533C841.375 45.229 842.813 45.7662 844.213 46.2454C849.771 48.1504 851.737 49.3334 852.762 51.3908C853.598 53.0736 853.642 54.7151 852.892 56.3476C851.803 58.7201 848.803 59.8825 845.768 59.1076C843.449 58.516 842.379 57.7889 838.994 54.5136C836.071 51.6839 835.33 51.1131 833.965 50.6365C832.509 50.1277 831.366 50.2439 830.446 50.9943C829.781 51.5367 829.393 52.1993 828.952 53.5489C828.74 54.1921 828.445 54.914 828.294 55.1568C827.578 56.305 826.12 56.4483 825.209 55.4603C824.859 55.0793 824.545 54.4542 823.923 52.8967C822.186 48.5585 820.134 45.9625 817.638 44.9474C816.754 44.5871 815.605 44.5328 814.916 44.8183C814.667 44.9203 814.187 45.2742 813.849 45.6048C812.671 46.7542 811.05 47.6325 809.177 48.1362C808.212 48.3958 807.716 48.4242 802.588 48.5042C797.486 48.5843 796.977 48.6127 796.232 48.8568C793.979 49.5917 792.878 50.9814 792.528 53.5231C792.211 55.831 791.706 56.9649 790.512 58.0446C789.352 59.0946 787.796 59.5286 786.229 59.2406C783.576 58.7511 782.232 56.6124 782.232 52.8838C782.232 51.4528 781.761 50.7011 780.862 50.7011C780.393 50.7011 779.977 50.9659 779.443 51.5987C776.441 55.1646 771.538 57.8884 766.051 59.0378C764.6 59.3413 764.066 59.3852 761.223 59.4291C758.465 59.4718 757.832 59.4434 756.612 59.2238ZM802.155 42.1707C805.017 41.7922 807.219 40.4827 808.15 38.6061C808.479 37.9435 808.525 37.7085 808.524 36.6882C808.524 35.717 808.473 35.4303 808.214 34.9446C807.428 33.4607 806.476 32.7129 804.553 32.0684L803.305 31.6513H799.26C795.384 31.6513 795.175 31.6642 794.237 31.9535C792.052 32.629 790.673 33.6725 789.944 35.2029C789.662 35.7945 789.604 36.098 789.604 37.0111C789.604 37.9913 789.653 38.2096 790.052 39.0555C790.867 40.7771 792.591 41.8529 795.04 42.1668C796.263 42.3244 800.978 42.3269 802.155 42.1707ZM830.033 41.069C832.843 40.3509 835.159 38.0133 834.902 36.1561C834.598 33.9592 832.27 32.833 829.317 33.4529C825.791 34.1917 823.264 37.0963 824.241 39.2828C824.91 40.7823 826.235 41.4552 828.272 41.3325C828.799 41.3002 829.591 41.1814 830.033 41.069Z"/></svg></a>
+  <a href="#">info</a>
+  <a href="#">contact</a>
+</nav>
+
+<main class="viewport" id="vp" tabindex="0" aria-label="Pêle-mêle : un grand tableau à explorer. Glisse ou utilise les flèches pour te déplacer.">
+  <div class="board" id="board">
+
+    <figure class="it bit" style="--x:1640px;--y:180px;--w:600px;--r:-1.5deg" data-anim="pele-mele:3:260" data-name="pêle-mêle">
+      <img src="a/pele-mele-0.png" alt="« pêle-mêle » en lettres de rançon pixel, en noir et blanc" width="512" height="386">
+      <figcaption class="cap">001 · pêle-mêle.gif · 1 bit · 512 × 386</figcaption>
+    </figure>
+
+    <div class="it note" style="--x:1180px;--y:150px;--w:280px;--r:-5deg">Idée : un site<br>dans un Mac.<small>16/10/2026, 21 h 39</small></div>
+
+    <svg class="it stamp" style="--x:180px;--y:300px;--w:560px;--r:-4deg" viewBox="80 3390 1460 470" aria-label="Logo JPR"><path fill-rule="evenodd" fill="#0A0A0A" d="M204.795 3846C141.217 3834.63 99.9578 3807.63 87.0014 3768.91C81.4259 3752.28 80.6471 3740.56 83.9924 3723.81C92.453 3681.46 124.101 3649.38 171.767 3634.83C182.581 3631.53 188.971 3630.78 206.282 3630.8C238.673 3630.85 250.231 3635.46 298.322 3667.52C306.11 3672.69 318.854 3679.49 326.642 3682.6C339.899 3687.88 342.165 3688.24 362.183 3688.24H383.547L398.716 3680.83C430.877 3665.14 450.577 3631.97 450.241 3594.1C449.887 3556.06 429.443 3524.72 394.787 3509.11C388.468 3506.27 377.671 3501.39 370.803 3498.27C354.378 3490.83 345.775 3483.12 339.633 3470.34C330.27 3450.83 333.934 3429.77 349.351 3414.61C368.361 3395.92 387.848 3391 443.108 3391C475.269 3391 483.039 3391.52 494.916 3394.52C519.129 3400.62 535.891 3413.73 545.697 3434.27C551.697 3446.86 563.892 3451.74 575.097 3446.04C577.787 3444.66 584.548 3438.42 590.124 3432.18C608.249 3411.85 635.843 3397.45 665.632 3392.8C675.19 3391.31 710.165 3390.93 791.267 3391.42C899.272 3392.08 904.193 3392.26 917.184 3395.81C969.276 3410.07 997.135 3435.47 1009.74 3480.19C1013.33 3492.9 1020.23 3499.09 1030.8 3499.07C1039.6 3499.07 1042.85 3496.98 1060.31 3480.21C1084.36 3457.07 1113.25 3437.32 1148.56 3419.89C1242.62 3373.43 1335.24 3384.74 1377.1 3447.8C1389.19 3466.02 1393.92 3482.82 1393.92 3507.81C1393.93 3524.28 1393.19 3530.03 1389.76 3540.06C1382.04 3562.63 1374.69 3573.36 1351.31 3596.25C1328.43 3618.65 1325.79 3623.06 1328.37 3634.67C1329.82 3641.16 1338.36 3649.18 1349.7 3654.72C1354.57 3657.09 1374.07 3664.34 1393.07 3670.81C1468.45 3696.53 1495.12 3712.49 1509.02 3740.27C1520.36 3762.98 1520.97 3785.14 1510.79 3807.18C1496.01 3839.2 1455.32 3854.89 1414.15 3844.43C1382.69 3836.45 1368.18 3826.63 1322.27 3782.42C1282.62 3744.22 1272.57 3736.52 1254.05 3730.09C1234.3 3723.22 1218.79 3724.79 1206.31 3734.91C1197.3 3742.24 1192.03 3751.18 1186.05 3769.4C1183.18 3778.08 1179.18 3787.83 1177.13 3791.1C1167.41 3806.6 1147.64 3808.54 1135.28 3795.2C1130.54 3790.06 1126.27 3781.62 1117.83 3760.59C1094.27 3702.03 1066.45 3666.99 1032.59 3653.29C1020.59 3648.43 1005.01 3647.69 995.666 3651.55C992.285 3652.92 985.772 3657.7 981.188 3662.16C965.205 3677.68 943.221 3689.53 917.822 3696.33C904.724 3699.84 897.998 3700.22 828.437 3701.3C759.23 3702.38 752.327 3702.77 742.22 3706.06C711.67 3715.98 696.731 3734.74 691.987 3769.05C687.686 3800.2 680.836 3815.51 664.641 3830.08C648.906 3844.26 627.789 3850.12 606.532 3846.23C570.548 3839.62 552.317 3810.75 552.317 3760.42C552.317 3741.1 545.927 3730.96 533.732 3730.96C527.377 3730.96 521.731 3734.53 514.492 3743.07C473.764 3791.21 407.265 3827.98 332.837 3843.49C313.154 3847.59 305.915 3848.18 267.347 3848.77C229.929 3849.35 221.344 3848.97 204.795 3846ZM822.56 3615.81C861.394 3610.7 891.254 3593.02 903.892 3567.69C908.352 3558.75 908.972 3555.57 908.954 3541.8C908.954 3528.69 908.264 3524.82 904.759 3518.27C894.086 3498.23 881.183 3488.14 855.093 3479.44L838.172 3473.81H783.302C730.715 3473.81 727.883 3473.98 715.157 3477.89C685.527 3487.01 666.818 3501.09 656.924 3521.75C653.1 3529.74 652.322 3533.83 652.322 3546.16C652.322 3559.39 652.977 3562.34 658.393 3573.76C669.455 3597 692.837 3611.52 726.06 3615.76C742.645 3617.88 806.595 3617.92 822.56 3615.81ZM1200.72 3600.94C1238.83 3591.24 1270.25 3559.69 1266.76 3534.62C1262.64 3504.96 1231.06 3489.76 1191 3498.13C1143.18 3508.1 1108.89 3547.31 1122.15 3576.83C1131.23 3597.07 1149.2 3606.15 1176.83 3604.49C1183.98 3604.06 1194.72 3602.45 1200.72 3600.94Z"/></svg>
+
+    <figure class="it pola tape" style="--x:820px;--y:620px;--w:640px;--r:-3deg" data-name="le hall">
+      <img src="a/lobby.webp" alt="Illustration couleur : moi avec un café devant une porte d'ascenseur violette à hublot" width="1100" height="825">
+      <figcaption class="cap">Le hall, Fine Artist revisité</figcaption>
+    </figure>
+
+    <figure class="it cut" style="--x:2620px;--y:330px;--w:370px;--r:4deg" data-name="Macintosh Classic II">
+      <img src="a/mac-front.webp" alt="Macintosh Classic II de face, le hall à l'écran" width="700" height="916">
+      <figcaption class="cap"><span class="n">002</span><b>Macintosh Classic II</b>, 1991</figcaption>
+    </figure>
+
+    <div class="it note c" style="--x:3150px;--y:200px;--w:260px;--r:6deg">Kid Pix<br>→ Figma<small>même plaisir, 30 ans plus tard</small></div>
+
+    <figure class="it pola tape c" style="--x:3560px;--y:330px;--w:330px;--r:-3deg" data-name="étude de côté">
+      <img src="a/mac-side.webp" alt="Photo de côté du Macintosh Classic II" width="560" height="692">
+      <figcaption class="cap">Étude : côté</figcaption>
+    </figure>
+    <figure class="it pola" style="--x:3700px;--y:1000px;--w:330px;--r:4deg" data-name="étude de dos">
+      <img src="a/mac-back.webp" alt="Photo de dos du Macintosh Classic II, avec ses ports" width="560" height="676">
+      <figcaption class="cap">Étude : dos</figcaption>
+    </figure>
+
+    <div class="it quote" style="--x:1640px;--y:780px;--w:900px;--r:0deg">Curiosité,<br><em>audace</em> et<br>sens du détail.</div>
+
+    <figure class="it browser" style="--x:1540px;--y:1260px;--w:960px;--r:-1deg" data-name="la page d'accueil">
+      <div class="bar"><i></i><i></i><i></i><span>jpr.studio</span></div>
+      <img src="a/home.webp" alt="Maquette de la page d'accueil : texte blanc sur noir et le Macintosh posé sur le texte" width="1200" height="760">
+    </figure>
+
+    <figure class="it" style="--x:2660px;--y:1180px;--w:300px;--r:5deg" data-name="mobile">
+      <div class="phone"><div class="glass"><img src="a/lobby.webp" alt="Le hall affiché sur un téléphone" width="1100" height="825"></div></div>
+      <figcaption class="cap"><span class="n">003</span>Le hall, en mobile</figcaption>
+    </figure>
+
+    <figure class="it cut" style="--x:220px;--y:1220px;--w:420px;--r:-3deg" data-name="trois quarts">
+      <img src="a/mac-34.webp" alt="Macintosh Classic II de trois quarts" width="700" height="794">
+      <figcaption class="cap"><span class="n">004</span>Le même, de trois quarts</figcaption>
+    </figure>
+
+    <figure class="it pola tape" style="--x:820px;--y:1560px;--w:400px;--r:3deg" data-name="moi au piano">
+      <div class="slotph">
+        <div>
+          <svg viewBox="0 0 120 60" aria-hidden="true"><rect x="4" y="18" width="112" height="38" rx="3" fill="#2A1035"/><g fill="#F7EBD8"><rect x="10" y="30" width="12" height="22"/><rect x="24" y="30" width="12" height="22"/><rect x="38" y="30" width="12" height="22"/><rect x="52" y="30" width="12" height="22"/><rect x="66" y="30" width="12" height="22"/><rect x="80" y="30" width="12" height="22"/><rect x="94" y="30" width="12" height="22"/></g><g fill="#111"><rect x="18" y="30" width="8" height="13"/><rect x="32" y="30" width="8" height="13"/><rect x="60" y="30" width="8" height="13"/><rect x="74" y="30" width="8" height="13"/><rect x="88" y="30" width="8" height="13"/></g><path d="M58 4l4 6 7 1-5 5 1 7-7-3-6 3 1-7-5-5 7-1z" fill="#F6C543"/></svg>
+          Photo à venir :<br><b>moi au piano</b>
+        </div>
+      </div>
+      <figcaption class="cap">Le soir, au piano</figcaption>
+    </figure>
+
+    <section class="it piano" style="--x:1300px;--y:2240px;--w:620px;--r:-2deg" aria-label="Petit piano jouable">
+      <div class="top">Joue-moi quelque chose <span>touches A à K</span></div>
+      <div class="keys" id="keys"></div>
+    </section>
+
+    <div class="it note b" style="--x:560px;--y:2400px;--w:270px;--r:-6deg">56k ≠ GIF<br>de 2 Mo<small>leçon apprise en 2001</small></div>
+
+    <figure class="it bit" style="--x:2140px;--y:2240px;--w:460px;--r:2deg" data-anim="portfolio:4:150" data-name="portfolio">
+      <img src="a/portfolio-0.png" alt="« portfolio » en pixels, qui ondule" width="512" height="386">
+      <figcaption class="cap">écran de nav · portfolio</figcaption>
+    </figure>
+    <figure class="it bit" style="--x:2700px;--y:2050px;--w:420px;--r:-3deg" data-anim="contact:2:90" data-name="contact">
+      <img src="a/contact-0.png" alt="« contact » en pixels, qui sonne comme un téléphone" width="512" height="386">
+      <figcaption class="cap">écran de nav · contact</figcaption>
+    </figure>
+    <figure class="it bit" style="--x:3240px;--y:2300px;--w:420px;--r:3deg" data-anim="info:2:480" data-name="info">
+      <img src="a/info-0.png" alt="Boîte de dialogue pixel « info »" width="512" height="386">
+      <figcaption class="cap">écran de nav · info</figcaption>
+    </figure>
+    <figure class="it bit" style="--x:3080px;--y:1560px;--w:520px;--r:-2deg" data-name="1 bit">
+      <img src="a/screen-bw.png" alt="Le hall tramé en noir et blanc 1 bit" width="512" height="386">
+      <figcaption class="cap">tramage Atkinson · 512 px, comme en 1991</figcaption>
+    </figure>
+
+    <div class="it" style="--x:3760px;--y:1720px;--w:420px;--r:0deg" data-name="palette">
+      <div class="swatch">
+        <div style="background:#8E2FB0;color:#fff">#8E2FB0</div><div style="background:#F2665A">#F2665A</div><div style="background:#F6C543">#F6C543</div><div style="background:#6F86E8">#6F86E8</div><div style="background:#2A1035;color:#fff">#2A1035</div>
+      </div>
+      <p class="cap"><span class="n">005</span>La palette du hall</p>
+    </div>
+
+    <div class="it note" style="--x:3880px;--y:2600px;--w:260px;--r:5deg">À faire :<br>la photo au piano !<small>bientôt</small></div>
+
+    <svg class="it stamp" style="--x:2480px;--y:120px;--w:90px;--r:12deg" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 1l2.8 6.4 7 .7-5.3 4.6 1.6 6.8L11 16 4.9 19.5l1.6-6.8L1.2 8.1l7-.7z" fill="#F6C543" stroke="#2A1035" stroke-width="1.2"/></svg>
+    <svg class="it stamp" style="--x:620px;--y:1300px;--w:70px;--r:-10deg" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 1l2.8 6.4 7 .7-5.3 4.6 1.6 6.8L11 16 4.9 19.5l1.6-6.8L1.2 8.1l7-.7z" fill="#F2665A" stroke="#2A1035" stroke-width="1.2"/></svg>
+    <svg class="it stamp" style="--x:2050px;--y:2780px;--w:80px;--r:20deg" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 1l2.8 6.4 7 .7-5.3 4.6 1.6 6.8L11 16 4.9 19.5l1.6-6.8L1.2 8.1l7-.7z" fill="#6F86E8" stroke="#2A1035" stroke-width="1.2"/></svg>
+    <svg class="it stamp" style="--x:4120px;--y:820px;--w:76px;--r:-14deg" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 1l2.8 6.4 7 .7-5.3 4.6 1.6 6.8L11 16 4.9 19.5l1.6-6.8L1.2 8.1l7-.7z" fill="#8E2FB0" stroke="#2A1035" stroke-width="1.2"/></svg>
+  </div>
+</main>
+
+<div class="hud l">
+  <span class="chip" id="coords">x 0 · y 0</span>
+  <span class="chip light">Glisse pour te promener · double-clic pour zoomer</span>
+</div>
+<div class="hud r">
+  <div class="zoom" role="group" aria-label="Zoom">
+    <button type="button" id="zOut" aria-label="Dézoomer">−</button>
+    <button type="button" id="zReset" aria-label="Revenir à 100 %">100 %</button>
+    <button type="button" id="zIn" aria-label="Zoomer">+</button>
+    <button type="button" id="zFit" aria-label="Tout voir">⤢</button>
+  </div>
+  <div class="mini" id="mini" role="button" tabindex="0" aria-label="Mini-carte : clique pour t'y rendre"><span class="vp" id="mvp"></span></div>
+</div>
+
+<script>
+(() => {
+  const BW = 4400, BH = 3000;
+  const vp = document.getElementById('vp'), board = document.getElementById('board');
+  const coords = document.getElementById('coords'), zReset = document.getElementById('zReset');
+  const mini = document.getElementById('mini'), mvp = document.getElementById('mvp');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // caméra : position (coin haut-gauche de l'écran, en coordonnées du tableau) et zoom
+  const cam = { x: 0, y: 0, z: 1 };
+  let vx = 0, vy = 0, anim = null;
+  const clampZ = (z) => Math.max(0.2, Math.min(2.5, z));
+  const clampCam = () => {
+    const w = innerWidth / cam.z, h = innerHeight / cam.z, m = 300;
+    cam.x = Math.max(-m - Math.max(0, w - BW) / 2, Math.min(BW - w + m, cam.x));
+    cam.y = Math.max(-m - Math.max(0, h - BH) / 2, Math.min(BH - h + m, cam.y));
+  };
+  const render = () => {
+    clampCam();
+    board.style.transform = `scale(${cam.z}) translate(${-cam.x}px, ${-cam.y}px)`;
+    vp.style.setProperty('--z', cam.z);
+    vp.style.setProperty('--bx', (-cam.x * cam.z) + 'px'); vp.style.setProperty('--by', (-cam.y * cam.z) + 'px');
+    const cx = Math.round(cam.x + innerWidth / cam.z / 2), cy = Math.round(cam.y + innerHeight / cam.z / 2);
+    coords.textContent = `x ${cx} · y ${cy}`;
+    zReset.textContent = Math.round(cam.z * 100) + ' %';
+    const mw = mini.clientWidth / BW, mh = mini.clientHeight / BH;
+    Object.assign(mvp.style, { left: cam.x * mw + 'px', top: cam.y * mh + 'px', width: innerWidth / cam.z * mw + 'px', height: innerHeight / cam.z * mh + 'px' });
+  };
+  const zoomAt = (z, sx, sy) => {   // zoome en gardant le point (sx, sy) de l'écran immobile
+    const nz = clampZ(z), bx = cam.x + sx / cam.z, by = cam.y + sy / cam.z;
+    cam.z = nz; cam.x = bx - sx / nz; cam.y = by - sy / nz; render();
+  };
+  const flyTo = (tx, ty, tz, ms = 650) => {   // déplacement animé de la caméra
+    cancelAnimationFrame(anim); vx = vy = 0;
+    const s = { ...cam }, t0 = performance.now(), d = reduce ? 1 : ms;
+    const e = (t) => 1 - Math.pow(1 - t, 3);
+    const step = (now) => {
+      const k = e(Math.min(1, (now - t0) / d));
+      cam.x = s.x + (tx - s.x) * k; cam.y = s.y + (ty - s.y) * k; cam.z = s.z + (tz - s.z) * k; render();
+      if (k < 1) anim = requestAnimationFrame(step);
+    };
+    anim = requestAnimationFrame(step);
+  };
+  const centerOn = (bx, by, z) => flyTo(bx - innerWidth / z / 2, by - innerHeight / z / 2, z);
+
+  // vue de départ : le gif pêle-mêle et ses voisins
+  const start = () => {
+    const narrow = innerWidth < 640;
+    cam.z = clampZ(narrow ? innerWidth / 760 : Math.min(innerWidth / 2100, innerHeight / 1350, 1));
+    cam.x = (narrow ? 1940 : 1940) - innerWidth / cam.z / 2; cam.y = (narrow ? 520 : 980) - innerHeight / cam.z / 2; render();
+  };
+
+  // glisser pour se déplacer, avec inertie ; pincer pour zoomer
+  const pts = new Map(); let last = null, moved = 0, pinch = null;
+  vp.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.keys')) return;
+    vp.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    cancelAnimationFrame(anim); vx = vy = 0; moved = 0;
+    last = { x: e.clientX, y: e.clientY, t: performance.now() };
+    if (pts.size === 2) {
+      const [a, b] = [...pts.values()];
+      pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: cam.z };
+    }
+    vp.classList.add('dragging');
+  });
+  vp.addEventListener('pointermove', (e) => {
+    if (!pts.has(e.pointerId)) return;
+    const p = pts.get(e.pointerId); const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    if (pts.size === 2 && pinch) {
+      const [a, b] = [...pts.values()];
+      zoomAt(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2);
+      return;
+    }
+    cam.x -= dx / cam.z; cam.y -= dy / cam.z; moved += Math.abs(dx) + Math.abs(dy);
+    const now = performance.now(), dt = Math.max(1, now - last.t);
+    vx = 0.8 * (dx / dt) + 0.2 * vx; vy = 0.8 * (dy / dt) + 0.2 * vy; last.t = now;
+    render();
+  });
+  const up = (e) => {
+    if (!pts.has(e.pointerId)) return;
+    pts.delete(e.pointerId); if (pts.size < 2) pinch = null;
+    if (pts.size) return;
+    vp.classList.remove('dragging');
+    if (reduce || performance.now() - last.t > 80) return;
+    let px = vx * 16, py = vy * 16;                    // élan, en px par image
+    const glide = () => {
+      px *= 0.93; py *= 0.93; cam.x -= px / cam.z; cam.y -= py / cam.z; render();
+      if (Math.abs(px) + Math.abs(py) > 0.3) anim = requestAnimationFrame(glide);
+    };
+    anim = requestAnimationFrame(glide);
+  };
+  vp.addEventListener('pointerup', up); vp.addEventListener('pointercancel', up);
+
+  // molette / pavé tactile : on se déplace ; avec Ctrl ou ⌘ (ou pincement du pavé), on zoome
+  vp.addEventListener('wheel', (e) => {
+    e.preventDefault(); cancelAnimationFrame(anim);
+    if (e.ctrlKey || e.metaKey) zoomAt(cam.z * Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY);
+    else { cam.x += e.deltaX / cam.z; cam.y += e.deltaY / cam.z; render(); }
+  }, { passive: false });
+
+  // double-clic : zoom sur l'élément visé (ou sur le point)
+  vp.addEventListener('dblclick', (e) => {
+    if (e.target.closest('.keys')) return;
+    const it = e.target.closest('.it');
+    if (it) {
+      const x = parseFloat(it.style.getPropertyValue('--x')), y = parseFloat(it.style.getPropertyValue('--y'));
+      const w = it.offsetWidth, h = it.offsetHeight, z = clampZ(Math.min(innerWidth * .7 / w, innerHeight * .7 / h));
+      centerOn(x + w / 2, y + h / 2, z);
+    } else {
+      const bx = cam.x + e.clientX / cam.z, by = cam.y + e.clientY / cam.z; centerOn(bx, by, clampZ(cam.z * 1.6));
+    }
+  });
+
+  // clavier : flèches pour se déplacer, + − 0 pour le zoom
+  vp.addEventListener('keydown', (e) => {
+    const s = 140 / cam.z, mid = [innerWidth / 2, innerHeight / 2];
+    const k = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key];
+    if (k) { e.preventDefault(); flyTo(cam.x + k[0], cam.y + k[1], cam.z, 260); }
+    else if (e.key === '+' || e.key === '=') zoomAt(cam.z * 1.25, ...mid);
+    else if (e.key === '-') zoomAt(cam.z / 1.25, ...mid);
+    else if (e.key === '0') zoomAt(1, ...mid);
+  });
+  const mid = () => [innerWidth / 2, innerHeight / 2];
+  document.getElementById('zIn').onclick = () => zoomAt(cam.z * 1.25, ...mid());
+  document.getElementById('zOut').onclick = () => zoomAt(cam.z / 1.25, ...mid());
+  zReset.onclick = () => zoomAt(1, ...mid());
+  document.getElementById('zFit').onclick = () => { const z = clampZ(Math.min(innerWidth / BW, innerHeight / BH) * 0.95); centerOn(BW / 2, BH / 2, z); };
+
+  // mini-carte (une fois les images chargées, pour avoir les vraies hauteurs)
+  const buildMini = () => board.querySelectorAll('.it').forEach((it) => {
+    const r = document.createElement('i');
+    const x = parseFloat(it.style.getPropertyValue('--x')), y = parseFloat(it.style.getPropertyValue('--y'));
+    Object.assign(r.style, { left: x / BW * 100 + '%', top: y / BH * 100 + '%', width: it.offsetWidth / BW * 100 + '%', height: it.offsetHeight / BH * 100 + '%' });
+    mini.appendChild(r);
+  });
+  addEventListener('load', buildMini);
+  const goMini = (e) => { const r = mini.getBoundingClientRect(); centerOn((e.clientX - r.left) / r.width * BW, (e.clientY - r.top) / r.height * BH, cam.z); };
+  mini.addEventListener('click', goMini);
+  mini.addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('zFit').click(); });
+
+  // gifs 1 bit animés
+  if (!reduce) board.querySelectorAll('[data-anim]').forEach((it) => {
+    const [name, n, ms] = it.dataset.anim.split(':'); const img = it.querySelector('img');
+    const frames = Array.from({ length: +n }, (_, i) => { const im = new Image(); im.src = `a/${name}-${i}.png`; return im.src; });
+    let i = 0; setInterval(() => { i = (i + 1) % frames.length; img.src = frames[i]; }, +ms);
+  });
+
+  // petit piano à onde carrée, comme un vieux Mac
+  const keysEl = document.getElementById('keys');
+  const NOTES = [['C', 261.63, 'a'], ['D', 293.66, 's'], ['E', 329.63, 'd'], ['F', 349.23, 'f'], ['G', 392.0, 'g'], ['A', 440.0, 'h'], ['B', 493.88, 'j'], ['C', 523.25, 'k']];
+  const BLACK = [[0, 277.18, 'w'], [1, 311.13, 'e'], [3, 369.99, 't'], [4, 415.3, 'y'], [5, 466.16, 'u']];
+  const LABEL = { C: 'do', D: 'ré', E: 'mi', F: 'fa', G: 'sol', A: 'la', B: 'si' };
+  let ac = null;
+  const play = (f, btn) => {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'square'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.65);
+    } catch (e) { /* pas de son, pas grave */ }
+    btn.classList.add('on'); setTimeout(() => btn.classList.remove('on'), 160);
+  };
+  const byKey = {};
+  NOTES.forEach(([n, f, k]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'white'; b.textContent = LABEL[n];
+    b.setAttribute('aria-label', `${LABEL[n]} (touche ${k.toUpperCase()})`);
+    b.addEventListener('pointerdown', (e) => { e.stopPropagation(); play(f, b); });
+    b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(f, b); } });
+    keysEl.appendChild(b); byKey[k] = [f, b];
+  });
+  BLACK.forEach(([i, f, k]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'black';
+    b.style.left = `calc(${(i + 1) * 12.5}% - 3.5%)`; b.setAttribute('aria-label', `dièse (touche ${k.toUpperCase()})`);
+    b.addEventListener('pointerdown', (e) => { e.stopPropagation(); play(f, b); });
+    keysEl.appendChild(b); byKey[k] = [f, b];
+  });
+  addEventListener('keydown', (e) => {
+    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    const hit = byKey[e.key.toLowerCase()]; if (hit) play(...hit);
+  });
+
+  addEventListener('resize', render);
+  start();
+  document.fonts && document.fonts.ready.then(render);
+})();
+</script>
+
+</body></html>

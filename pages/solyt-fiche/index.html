@@ -1,0 +1,530 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Solyt · fiche (test)</title>
+<meta name="description" content="Page test : une fiche projet plus affirmée, sur l’exemple de Solyt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&display=swap">
+<style>
+  @font-face { font-family: "PP Mori"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/PPMori-Regular.woff2") format("woff2"); }
+  @font-face { font-family: "PP Mori"; font-weight: 500; font-style: normal; font-display: swap; src: url("fonts/PPMori-Semibold.woff2") format("woff2"); }
+  :root {
+    --paper: #000; --ink: #EDEBE5; --muted: #8C897F; --rule: rgba(237, 235, 229, .16);
+    --grot: "PP Mori", "Host Grotesk", "Helvetica Neue", Arial, sans-serif;
+    --u: calc(var(--fw) / 1600);   /* 1 unité de la maquette de 1600 px */
+    color-scheme: dark;
+  }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); }
+  body { font-family: var(--grot); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  ::selection { background: #fff; color: #000; }
+  img { display: block; width: 100%; height: auto; }
+
+  /* la grille du site : 5 colonnes de 278, gouttières de 20, marges de 65 (sur 1600) */
+  .page { max-width: 1600px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); }
+  .grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: calc(20 * var(--u)); padding: 0 calc(65 * var(--u)); }
+  .s { font: 400 clamp(14px, calc(16.5 * var(--u)), 17px)/1.5 var(--grot); letter-spacing: -.005em; }
+  .s p { margin: 0; }
+  .muted { color: var(--muted); }
+  .bleed { width: 100vw; margin-left: calc(50% - 50vw); }   /* bord à bord, hors de la grille */
+
+  /* ---------- en-tête : le numéro d'archive, le retour, puis le nom en très grand ---------- */
+  .head { padding-top: calc(150 * var(--u) + 40px); align-items: end; }
+  .idx { grid-column: 1; font: 400 clamp(16px, calc(19.5 * var(--u)), 20px)/1 var(--grot); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .idx b { font-weight: 400; }
+  .cat { grid-column: 3 / 5; font: 400 clamp(16px, calc(19.5 * var(--u)), 20px)/1.3 var(--grot); letter-spacing: -.01em; color: var(--muted); }
+  .back { grid-column: 5; justify-self: end; font: 400 clamp(16px, calc(19.5 * var(--u)), 20px)/1 var(--grot); letter-spacing: -.01em; text-decoration: none; }
+  .back:hover { text-decoration: line-through; text-decoration-thickness: 1px; }
+  .title { margin: calc(10 * var(--u)) 0 0; padding: 0 calc(65 * var(--u)); font: 400 calc(330 * var(--u))/.82 var(--grot); letter-spacing: -.065em; margin-left: calc(-14 * var(--u)); }
+
+  /* ---------- la fiche technique : une rangée sèche, une info par colonne ---------- */
+  .meta { margin-top: calc(70 * var(--u)); padding-top: 18px; padding-bottom: calc(90 * var(--u)); position: relative; }
+  .meta::before { content: ""; position: absolute; left: calc(65 * var(--u)); right: calc(65 * var(--u)); top: 0; border-top: 1px solid var(--rule); }
+  .meta div { min-width: 0; }
+  .meta dt { margin: 0 0 6px; color: var(--muted); }
+  .meta dd { margin: 0; }
+  .meta a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+
+  /* ---------- l'énoncé : le premier paragraphe, en grand, comme l'accueil ---------- */
+  .say { padding: calc(150 * var(--u)) calc(65 * var(--u)) calc(150 * var(--u)); }
+  .say p { margin: 0; width: calc((278 * 4 + 20 * 3) * var(--u)); font: 400 max(20px, calc(52.8 * var(--u)))/1.32 var(--grot); letter-spacing: -.03em; text-wrap: pretty;
+    text-indent: calc(298 * var(--u) - .06em); }
+
+  /* ---------- les images : le rythme vient des tailles, posées sur la grille, rien d'autre ---------- */
+  .row { row-gap: calc(20 * var(--u)); align-items: start; margin-top: calc(20 * var(--u)); }
+  .row + .row { margin-top: calc(20 * var(--u)); }
+  .row.air { margin-top: calc(160 * var(--u)); }
+  .c1 { grid-column: 1; } .c2 { grid-column: 2; } .c4 { grid-column: 4; } .c5 { grid-column: 5; }
+  .c1-2 { grid-column: 1 / 3; } .c1-3 { grid-column: 1 / 4; } .c1-5 { grid-column: 1 / 6; }
+  .c2-5 { grid-column: 2 / 6; } .c3-5 { grid-column: 3 / 6; } .c4-5 { grid-column: 4 / 6; } .c2-4 { grid-column: 2 / 5; }
+  .note { align-self: end; }
+  .note p + p { margin-top: .9em; }
+  .end { align-self: end; }
+  .big { margin: 0; font: 400 max(20px, calc(52.8 * var(--u)))/1.2 var(--grot); letter-spacing: -.03em; }
+
+  /* ---------- la fin : le projet suivant, en titre géant ---------- */
+  .next { display: block; margin-top: calc(220 * var(--u)); padding: 18px calc(65 * var(--u)) calc(120 * var(--u)); border-top: 1px solid var(--rule); text-decoration: none; position: relative; }
+  .next small { display: block; font: 400 clamp(16px, calc(19.5 * var(--u)), 20px)/1 var(--grot); color: var(--muted); }
+  .next span { display: block; margin: calc(30 * var(--u)) 0 0 calc(-12 * var(--u)); font: 400 calc(230 * var(--u))/.85 var(--grot); letter-spacing: -.06em; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+  .next:hover span { transform: translateX(calc(40 * var(--u))); }
+  .next img { position: absolute; right: calc(65 * var(--u)); top: 18px; width: calc(140 * var(--u)); opacity: 0; transform: translateY(10px); transition: opacity .4s, transform .6s cubic-bezier(.2, .7, .2, 1); }
+  .next:hover img { opacity: 1; transform: none; }
+
+  /* apparition au défilement, discrète */
+  .rv { opacity: 0; transform: translateY(24px); transition: opacity .9s ease, transform 1s cubic-bezier(.2, .7, .2, 1); }
+  .rv.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none; } }
+
+  /* mobile : une seule colonne, les images pleine largeur */
+  @media (max-width: 700px) {
+    .grid { grid-template-columns: 1fr 1fr; column-gap: 12px; padding: 0; }
+    .head { padding-top: 96px; row-gap: 10px; }
+    .idx { grid-column: 1; } .back { grid-column: 2; } .cat { grid-column: 1 / 3; grid-row: 3; }
+    .title { padding: 0; margin: 4px 0 0 -3px; font-size: 25vw; }
+    .meta { row-gap: 18px; margin-top: 28px; padding-bottom: 48px; }
+    .meta::before { left: 0; right: 0; }
+    .say { padding: 64px 0; }
+    .say p { width: auto; font-size: 23px; line-height: 1.38; letter-spacing: -.025em; text-indent: 0; }
+    .row > * { grid-column: 1 / 3 !important; }
+    .row.air { margin-top: 64px; }
+    .row .note { margin: 18px 0 24px; }
+    .big { font-size: 23px; line-height: 1.3; }
+    .next { padding: 18px 0 64px; margin-top: 96px; }
+    .next span { font-size: 17vw; margin-left: -2px; }
+    .next img { display: none; }
+  }
+  @media (min-width: 701px) { .page { max-width: none; width: var(--fw); margin-left: var(--fl); margin-right: 0; padding-left: 0; padding-right: 0; } }
+</style>
+
+<style>
+  /* ---------- menu : le même que sur l'accueil, au pixel près (tracés de la maquette 1600 px, même colonne) ---------- */
+  .jnav, .jlogo { position: fixed; z-index: 6000; top: 0; left: 0; right: 0; pointer-events: none;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .jnav { mix-blend-mode: difference; }
+  .jnav-in { position: relative; max-width: 1600px; margin: 0 auto; }
+  .jnav svg { display: block; width: 100%; height: auto; aspect-ratio: 1600 / 84; }
+  .jnav a, .jlogo a { position: absolute; display: block; pointer-events: auto; border-radius: 4px; }
+  .jnav a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+
+  /* ---------- mobile : menu lisible (logo au centre, liens en texte de chaque côté) ---------- */
+  .mnav { display: none; }
+  @media (max-width: 700px) {
+    .mnav { display: flex; justify-content: space-between; align-items: center; position: fixed; z-index: 6001; left: 16px; right: 16px; top: 0; height: 56px; pointer-events: none;
+      font: 400 15px/1 "PP Mori", "Host Grotesk", "Helvetica Neue", Arial, sans-serif; letter-spacing: -.01em; mix-blend-mode: difference; }
+    .mnav span { display: flex; gap: 18px; }
+    .mnav a { color: #fff; text-decoration: none; pointer-events: auto; padding: 10px 0; }
+    .mnav a[aria-current] { text-decoration: line-through; text-decoration-thickness: 1px; }
+  }
+  @media (max-width: 700px) {
+    .jnav { overflow: hidden; height: 56px; }
+    .jnav-in { position: absolute; left: 50%; top: 4px; width: 960px; max-width: none; margin: 0; translate: -50% 0; }
+    .jnav svg > :not(#navLogo):not(defs) { display: none; }
+    .jnav a:not([aria-label="JPR, accueil"]) { display: none; }
+  }
+</style>
+<nav class="jnav" aria-label="Navigation"><div class="jnav-in">
+<svg viewBox="0 0 1600 84" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><text id="navContact" x="1535" y="44" text-anchor="end" fill="white" style="font: 400 19.5px var(--grot); letter-spacing: -.01em">contact</text>
+<text x="1237" y="44" text-anchor="end" fill="white" style="font: 400 19.5px var(--grot); letter-spacing: -.01em">info</text>
+<text x="65" y="44" fill="white" style="font: 400 19.5px var(--grot); letter-spacing: -.01em">portfolio</text>
+<text x="363" y="44" fill="white" style="font: 400 19.5px var(--grot); letter-spacing: -.01em">pêle-mêle</text>
+<g id="navLogo"><g clip-path="url(#clip0_89_3)">
+<path d="M756.612 59.2238C751.925 58.3817 748.883 56.3812 747.928 53.5127C747.517 52.2806 747.459 51.4127 747.706 50.1716C748.33 47.0345 750.663 44.6581 754.177 43.5797C754.974 43.3356 755.445 43.2801 756.721 43.2814C759.109 43.2852 759.961 43.6262 763.507 46.0013C764.081 46.3849 765.02 46.8886 765.594 47.1184C766.572 47.5098 766.739 47.5369 768.215 47.5369H769.79L770.908 46.988C773.279 45.8256 774.731 43.3679 774.706 40.5627C774.68 37.7446 773.173 35.4225 770.618 34.2666C770.152 34.0561 769.356 33.6945 768.85 33.4633C767.639 32.9118 767.005 32.341 766.552 31.3943C765.862 29.9491 766.132 28.3889 767.269 27.2653C768.67 25.8808 770.107 25.5166 774.181 25.5166C776.552 25.5166 777.124 25.5553 778 25.7775C779.785 26.2295 781.021 27.2007 781.744 28.7221C782.186 29.6546 783.085 30.0162 783.911 29.5939C784.109 29.4919 784.608 29.0295 785.019 28.5672C786.355 27.0613 788.389 25.9945 790.586 25.6496C791.29 25.5398 793.869 25.5114 799.848 25.5476C807.81 25.5967 808.173 25.6096 809.13 25.8731C812.971 26.9295 815.025 28.8113 815.954 32.124C816.219 33.0655 816.727 33.524 817.506 33.5227C818.155 33.5227 818.395 33.3677 819.682 32.1253C821.455 30.4114 823.585 28.9482 826.188 27.6566C833.122 24.2148 839.95 25.0529 843.036 29.7244C843.928 31.074 844.276 32.319 844.276 34.1697C844.277 35.3902 844.223 35.8164 843.969 36.559C843.4 38.2315 842.859 39.0258 841.135 40.7216C839.448 42.3812 839.254 42.7079 839.444 43.5681C839.551 44.0485 840.18 44.6426 841.016 45.0533C841.375 45.229 842.813 45.7662 844.213 46.2454C849.771 48.1504 851.737 49.3334 852.762 51.3908C853.598 53.0736 853.642 54.7151 852.892 56.3476C851.803 58.7201 848.803 59.8825 845.768 59.1076C843.449 58.516 842.379 57.7889 838.994 54.5136C836.071 51.6839 835.33 51.1131 833.965 50.6365C832.509 50.1277 831.366 50.2439 830.446 50.9943C829.781 51.5367 829.393 52.1993 828.952 53.5489C828.74 54.1921 828.445 54.914 828.294 55.1568C827.578 56.305 826.12 56.4483 825.209 55.4603C824.859 55.0793 824.545 54.4542 823.923 52.8967C822.186 48.5585 820.134 45.9625 817.638 44.9474C816.754 44.5871 815.605 44.5328 814.916 44.8183C814.667 44.9203 814.187 45.2742 813.849 45.6048C812.671 46.7542 811.05 47.6325 809.177 48.1362C808.212 48.3958 807.716 48.4242 802.588 48.5042C797.486 48.5843 796.977 48.6127 796.232 48.8568C793.979 49.5917 792.878 50.9814 792.528 53.5231C792.211 55.831 791.706 56.9649 790.512 58.0446C789.352 59.0946 787.796 59.5286 786.229 59.2406C783.576 58.7511 782.232 56.6124 782.232 52.8838C782.232 51.4528 781.761 50.7011 780.862 50.7011C780.393 50.7011 779.977 50.9659 779.443 51.5987C776.441 55.1646 771.538 57.8884 766.051 59.0378C764.6 59.3413 764.066 59.3852 761.223 59.4291C758.465 59.4718 757.832 59.4434 756.612 59.2238ZM802.155 42.1707C805.017 41.7922 807.219 40.4827 808.15 38.6061C808.479 37.9435 808.525 37.7085 808.524 36.6882C808.524 35.717 808.473 35.4303 808.214 34.9446C807.428 33.4607 806.476 32.7129 804.553 32.0684L803.305 31.6513H799.26C795.384 31.6513 795.175 31.6642 794.237 31.9535C792.052 32.629 790.673 33.6725 789.944 35.2029C789.662 35.7945 789.604 36.098 789.604 37.0111C789.604 37.9913 789.653 38.2096 790.052 39.0555C790.867 40.7771 792.591 41.8529 795.04 42.1668C796.263 42.3244 800.978 42.3269 802.155 42.1707ZM830.033 41.069C832.843 40.3509 835.159 38.0133 834.902 36.1561C834.598 33.9592 832.27 32.833 829.317 33.4529C825.791 34.1917 823.264 37.0963 824.241 39.2828C824.91 40.7823 826.235 41.4552 828.272 41.3325C828.799 41.3002 829.591 41.1814 830.033 41.069Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+<path fill="white" transform="translate(747.55 25.5) translate(100.4 0.3) scale(1.6) translate(-99.54 -0.17)" fill-rule="evenodd" d="M99.54,3.29c0-1.82,1.33-3.12,3.14-3.12s3.12,1.32,3.12,3.12-1.3,3.12-3.12,3.12-3.14-1.32-3.14-3.12ZM105.1,3.29c.01-1.47-.98-2.49-2.42-2.49s-2.47,1.01-2.44,2.49c-.03,1.48.97,2.49,2.44,2.49s2.44-1.04,2.42-2.49ZM103.835,2.165A1.62,1.62 0 1 0 103.835,4.415L103.389,3.985A1.0,1.0 0 1 1 103.389,2.595Z"/>
+</g></g>
+<g id="footLogo" transform="translate(0 -420)"><g transform="translate(65 3391) scale(1.023677) translate(-82 -3391)"><rect x="65" y="40" width="75" height="1.6" fill="white"/><defs><clipPath id="clip0_89_3">
+<rect width="113" height="35" fill="white" transform="translate(747 25)"/>
+</clipPath></defs></svg>
+<a href="#" aria-current="page" aria-label="portfolio" style="left:3.6%;width:5.6%;top:21.5%;height:36%"></a>
+<a href="../pele-mele/" target="_top" aria-label="pêle-mêle" style="left:22.2%;width:6.2%;top:21.5%;height:36%"></a>
+<a href="../home-brute/" target="_top" aria-label="JPR, accueil" style="left:46.6%;width:6.9%;top:26%;height:46%"></a>
+<a href="../info/" target="_top" aria-label="info" style="left:75.1%;width:2.4%;top:21.5%;height:36%"></a>
+<a href="#" aria-label="contact" data-contact style="left:91.4%;width:5.1%;top:21.5%;height:36%"></a>
+</div></nav>
+<div class="mnav"><span><a href="#" aria-current="page">portfolio</a><a href="../pele-mele/" target="_top">pêle-mêle</a></span><span><a href="../info/" target="_top">info</a><a href="#" data-contact>contact</a></span></div>
+<main class="page">
+
+  <header class="grid head">
+    <div class="idx"><b>04</b> / 14</div>
+    <div class="cat">Identité visuelle · Site web</div>
+    <a class="back" href="../portfolio/" target="_top">← portfolio</a>
+  </header>
+  <h1 class="title">Solyt</h1>
+
+  <dl class="grid meta s">
+    <div><dt>Client</dt><dd>Solyt</dd></div>
+    <div><dt>Rôle</dt><dd>Direction artistique,<br>identité visuelle, design UI</dd></div>
+    <div><dt>Agence</dt><dd>Kryzalid, Montréal</dd></div>
+    <div><dt>Année</dt><dd>2026</dd></div>
+    <div><dt>Voir</dt><dd><a href="https://kryzalid.net/portfolio/solyt/" target="_blank" rel="noopener">kryzalid.net ↗</a></dd></div>
+  </dl>
+
+  <figure class="bleed rv" style="margin-top:0;margin-bottom:0"><img src="projects/solyt/01.webp" alt="Le site de Solyt sur un portable, posé sur une table de béton au soleil" width="1600" height="901"></figure>
+
+  <div class="say rv"><p>Solyt lançait ses matériaux de façade au salon IBS 2026, à Orlando, et devait y arriver avec un site à la hauteur. Le délai était très serré&nbsp;: passer d’une base de logo à une marque et un site en ligne, avant l’ouverture du salon.</p></div>
+
+  <div class="grid row">
+    <img class="c1-5 rv" src="projects/solyt/02.webp" alt="Les gabarits du site : façades, revêtements de pierre, série Negative Ion" width="1600" height="1369" loading="lazy">
+  </div>
+
+  <div class="grid row air">
+    <div class="c1 note s rv"><p class="muted">01 — La marque</p><p>J’ai d’abord rafraîchi le logo existant. Il était tout en capitales&nbsp;: en le passant en bas de casse, il a gagné en personnalité et en fluidité. La déclinaison avec le symbole en exposant, posé au-dessus du nom comme une petite note, est celle qui porte le mieux cette énergie.</p></div>
+    <img class="c2-4 rv" src="projects/solyt/03.webp" alt="Pages Architects, Technology et Sustainability" width="1600" height="1216" loading="lazy">
+    <img class="c5 rv" src="projects/solyt/07.webp" alt="Une page produit en version longue" width="1500" height="1644" loading="lazy">
+  </div>
+
+  <figure class="bleed rv" style="margin:calc(20 * var(--u)) 0 0 calc(50% - 50vw)"><img src="projects/solyt/04.webp" alt="Une maison de pierre, les teintes qui guident la palette" width="1600" height="1105" loading="lazy"></figure>
+
+  <div class="grid row air">
+    <img class="c1-2 rv" src="projects/solyt/05.webp" alt="La page Solutions" width="1600" height="1512" loading="lazy">
+    <img class="c3-5 rv" src="projects/solyt/06.webp" alt="La page À propos sur une façade de pierre" width="1600" height="1501" loading="lazy">
+    <div class="c4-5 note s rv" style="margin-top:calc(40 * var(--u))"><p class="muted">02 — Le site</p><p>Le site repose sur une grille suisse qui joue avec l’espace négatif, une typographie posée et une grande place laissée à la photographie d’architecture. Les teintes des images (pierre, brique, béton, ciel) prolongent une palette chaude et terreuse, qui donne à la marque un ton à la fois technique et chaleureux.</p></div>
+  </div>
+
+  <div class="grid row air">
+    <img class="c2-5 rv" src="projects/solyt/09.webp" alt="La page des meilleurs vendeurs, sur un portable" width="1600" height="1200" loading="lazy">
+    <img class="c1 rv" style="grid-row:1;align-self:end" src="projects/solyt/10.webp" alt="Deux pages produits en mobile" width="1600" height="1304" loading="lazy">
+  </div>
+
+  <div class="grid row">
+    <img class="c1-3 rv" src="projects/solyt/12.webp" alt="La section articles, Writings on the wall" width="1600" height="1266" loading="lazy">
+    <img class="c4-5 rv" src="projects/solyt/11.webp" alt="La page d'accueil en version longue" width="1600" height="1717" loading="lazy">
+  </div>
+
+  <div class="grid row air">
+    <div class="c1-2 note s rv"><p class="muted">03 — Le système</p><p>Le système se décline sur l’ensemble du site, des pages produits aux articles, jusqu’à une page 404 en dessin d’architecte, avec la même rigueur sur ordinateur et sur mobile.</p></div>
+    <img class="c3-5 rv" src="projects/solyt/14.webp" alt="La page 404 en dessin d'architecte" width="1600" height="1201" loading="lazy">
+  </div>
+
+  <div class="grid row">
+    <img class="c1-2 rv" src="projects/solyt/15.webp" alt="La page Contact et le pied de page" width="1500" height="1920" loading="lazy">
+    <img class="c3-5 rv" src="projects/solyt/16.webp" alt="Le pied de page, en mobile et sur ordinateur" width="1600" height="1418" loading="lazy">
+  </div>
+
+  <figure class="bleed rv" style="margin:calc(160 * var(--u)) 0 0 calc(50% - 50vw)"><img src="projects/solyt/18.webp" alt="Le kiosque de Solyt au salon IBS 2026" width="1536" height="1024" loading="lazy"></figure>
+
+  <div class="grid row air">
+    <p class="c2-5 big rv">Le site était en ligne pour l’ouverture du salon.</p>
+  </div>
+
+  <a class="next rv" href="../portfolio/" target="_top">
+    <small>Projet suivant · 05 / 14</small>
+    <span>Anti-Troll Kit</span>
+    <img src="projects/anti-troll.webp" alt="" width="760" height="845" loading="lazy">
+  </a>
+</main>
+<style>
+  /* ---------- pied de page : les items du menu, dans les mêmes colonnes que le menu du haut (maquette 1600 px) ---------- */
+  .jfoot { position: relative; z-index: 6000; padding: 0 max(16px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+    font: 400 clamp(13px, calc(19.5 / 1600 * min(100vw, 1600px)), 19.5px)/1 "PP Mori", "Host Grotesk", "Helvetica Neue", Arial, sans-serif; letter-spacing: -.01em; color: var(--foot-ink, #fff); }
+  .jfoot-in { position: relative; max-width: 1600px; margin: 0 auto; height: 2.2em; }
+  .jfoot a, .jfoot span { position: absolute; bottom: 0; color: inherit; text-decoration: none; white-space: nowrap; }
+  .jfoot a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+  .jfoot a[aria-current] { text-decoration: line-through; text-decoration-thickness: 1px; }
+  .jfoot a:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+  .jfoot .m { opacity: .5; }
+  .jfoot time { font-variant-numeric: tabular-nums; }
+  @media (max-width: 700px) {
+    .jfoot-in { display: flex; gap: 12px; justify-content: space-between; align-items: flex-end; }
+    .jfoot a, .jfoot span { position: static; translate: none; }
+    .jfoot .m { display: none; }
+  }
+  body.foot-in .views { opacity: 0; pointer-events: none; }
+  .views { transition: opacity .3s; }
+</style>
+<footer class="jfoot" id="jfoot" aria-label="Pied de page"><div class="jfoot-in">
+  <span data-l="65" style="left:calc(65 / 1600 * 100%)">Montréal, QC</span>
+  <span class="m" data-l="363" style="left:calc(363 / 1600 * 100%)"><time id="jclock"></time></span>
+  <a href="#en" id="jen" hreflang="en" lang="en" aria-label="English version" data-r="65" style="right:calc(65 / 1600 * 100%)">(en)</a>
+</div></footer>
+<script>
+(() => {
+  const f = document.getElementById('jfoot');
+  // au-dessus du pied de page, la souris du Mac (accueil) rend la main au vrai curseur
+  f.addEventListener('pointerenter', () => { window.__footHover = true; });
+  f.addEventListener('pointerleave', () => { window.__footHover = false; });
+  document.getElementById('jen').addEventListener('click', (e) => e.preventDefault());   // version anglaise : à venir
+  // l'heure à Montréal, en direct
+  const clock = document.getElementById('jclock');
+  const fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Toronto', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true });
+  const tick = () => { clock.textContent = fmt.format(new Date()).replace(/\u202f/g, ' '); };   // ex. 9:58:43 AM
+  tick(); setInterval(tick, 1000);
+  // calage exact sur les colonnes du menu du haut : le pied de page n'a pas toujours la même largeur que le menu
+  // (marges de page différentes), alors on place chaque item d'après la boîte réelle du menu
+  const inn = f.querySelector('.jfoot-in'), nav = document.querySelector('.hnav-in');
+  const align = () => {
+    const items = inn.querySelectorAll('[data-l],[data-r]');
+    if (!nav || innerWidth <= 700) { items.forEach((el) => { el.style.translate = ''; }); return; }
+    const n = nav.getBoundingClientRect(), b = inn.getBoundingClientRect();
+    if (!n.width) return;
+    items.forEach((el) => {
+      if (el.dataset.l) el.style.left = (n.left + n.width * el.dataset.l / 1600 - b.left) + 'px';
+      else el.style.right = (b.right - (n.left + n.width * (1600 - el.dataset.r) / 1600)) + 'px';
+    });
+  };
+  align(); addEventListener('resize', align); addEventListener('load', align);
+  if (document.fonts) document.fonts.ready.then(align);
+  if ('IntersectionObserver' in window)
+    new IntersectionObserver(([e]) => document.body.classList.toggle('foot-in', e.isIntersecting), { rootMargin: '0px 0px -10px 0px' }).observe(f);
+})();
+</script>
+
+<script>
+(() => {
+  const els = document.querySelectorAll('.rv');
+  if (!('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('in')); return; }
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  els.forEach((e) => io.observe(e));
+})();
+</script>
+<!-- le cadre de la maquette de 1600 : sur bureau, il occupe toute la largeur et ses marges de 65 tombent à ~2 % de l'écran ;
+     sur mobile, rien ne change (16 px de chaque côté) -->
+<style>
+  :root { --fw: min(100vw - 32px, 1600px); --fl: max(16px, (100vw - 1600px) / 2); }
+  @media (min-width: 701px) {
+    :root { --fw: 104.49vw; --fl: -2.245vw; }
+    html, body { overflow-x: clip; }   /* le cadre déborde de ~2 % de chaque côté : pas de défilement horizontal */
+    .jnav, .jlogo, .jfoot, .jgrid, .hnav { padding-left: 0 !important; padding-right: 0 !important; }
+    .jnav-in, .jfoot-in, .clip > .jfoot .jfoot-in, .jgrid .in, .hnav-in { max-width: none !important; width: var(--fw); margin-left: var(--fl) !important; margin-right: 0 !important; }
+    .jcopy { padding-left: calc(var(--fl) + 65 / 1600 * var(--fw)) !important; padding-right: calc(var(--fl) + 65 / 1600 * var(--fw)) !important; }
+    .jcopy .tm { left: calc(var(--fl) + 65 / 1600 * var(--fw)) !important; }
+    .jcopy .x { right: calc(var(--fl) + 65 / 1600 * var(--fw)) !important; }
+  }
+</style>
+<!-- mobile : « menu » à gauche, « contact » à droite ; « menu » ouvre un plein écran noir avec les liens en grand -->
+<style>
+  .mnav .mnav-btn { font: inherit; color: #fff; background: none; border: 0; padding: 10px 0; margin: 0; cursor: pointer; pointer-events: auto; letter-spacing: inherit; }
+  .jmenu { position: fixed; inset: 0; z-index: 8500; background: #000; color: #fff; display: none;
+    font-family: "PP Mori", "Host Grotesk", "Helvetica Neue", Arial, sans-serif;
+    opacity: 0; transition: opacity .35s cubic-bezier(.4, 0, .2, 1); }
+  .jmenu.show { display: block; }
+  .jmenu.on { opacity: 1; }
+  .jmenu .bar { position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); top: 0; height: 56px;
+    display: flex; justify-content: space-between; align-items: center; font: 400 15px/1 inherit; letter-spacing: -.01em; }
+  .jmenu .bar button, .jmenu .bar a { font: 400 15px/1 "PP Mori", "Host Grotesk", "Helvetica Neue", Arial, sans-serif; letter-spacing: -.01em;
+    color: #fff; background: none; border: 0; padding: 10px 0; cursor: pointer; text-decoration: none; }
+  .jmenu ul { list-style: none; margin: 0; padding: 104px max(16px, env(safe-area-inset-left, 0px)) 0; }
+  .jmenu li { overflow: hidden; padding-bottom: .06em; }
+  .jmenu li a { display: inline-block; font-size: clamp(40px, 13vw, 64px); line-height: 1.08; letter-spacing: -.04em; color: #fff; text-decoration: none;
+    translate: 0 105%; transition: translate .6s cubic-bezier(.2, .8, .1, 1); transition-delay: calc(var(--i) * 55ms + 60ms); }
+  .jmenu.on li a { translate: 0 0; }
+  .jmenu li a[aria-current] { text-decoration: line-through; text-decoration-thickness: .05em; }
+  .jmenu li a.jm-logo { display: block; width: 2.4em; margin: .06em 0 .1em; }   /* le logo JPR en tête du menu : mène à l'accueil */
+  .jmenu li a.jm-logo svg { display: block; width: 100%; height: auto; }
+  /* page en cours : le logo est barré comme les autres liens (même épaisseur de trait) */
+  .jmenu li a.jm-logo { position: relative; line-height: 0; isolation: isolate; }
+  .jmenu li a.jm-logo[aria-current]::after { content: ""; position: absolute; left: -4%; right: -4%; top: calc(50% - .025em); height: .05em; background: #fff; mix-blend-mode: difference; }   /* le trait s'inverse : noir sur le logo, blanc à côté */
+  .jmenu li a:focus-visible, .jmenu .bar :focus-visible { outline: 1px solid #fff; outline-offset: 4px; }
+  @media (min-width: 701px) { .jmenu { display: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .jmenu li a { transition: none; translate: 0 0; } }
+</style>
+<script>
+(() => {
+  const navs = document.querySelectorAll('.mnav');
+  if (!navs.length) return;
+  const links = [...navs[0].querySelectorAll('a')];
+  const contact = links.find((a) => a.hasAttribute('data-contact'));
+  const items = links.filter((a) => a !== contact);
+  // le plein écran du menu
+  const m = document.createElement('div'); m.className = 'jmenu'; m.id = 'jmenu';
+  m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Menu');
+  // « accueil » en tête : sur téléphone, on ne pense pas toujours à toucher le logo (surtout en arrivant directement sur une fiche)
+  const logo = document.querySelector('a[aria-label^="JPR"]');
+  const onHome = !logo || logo.getAttribute('href') === '#';
+  const home = document.createElement('a'); home.className = 'jm-logo'; home.setAttribute('aria-label', 'Accueil'); home.innerHTML = `<svg viewBox="747 25 113 35" aria-hidden="true" focusable="false">
+<path d="M756.612 59.2238C751.925 58.3817 748.883 56.3812 747.928 53.5127C747.517 52.2806 747.459 51.4127 747.706 50.1716C748.33 47.0345 750.663 44.6581 754.177 43.5797C754.974 43.3356 755.445 43.2801 756.721 43.2814C759.109 43.2852 759.961 43.6262 763.507 46.0013C764.081 46.3849 765.02 46.8886 765.594 47.1184C766.572 47.5098 766.739 47.5369 768.215 47.5369H769.79L770.908 46.988C773.279 45.8256 774.731 43.3679 774.706 40.5627C774.68 37.7446 773.173 35.4225 770.618 34.2666C770.152 34.0561 769.356 33.6945 768.85 33.4633C767.639 32.9118 767.005 32.341 766.552 31.3943C765.862 29.9491 766.132 28.3889 767.269 27.2653C768.67 25.8808 770.107 25.5166 774.181 25.5166C776.552 25.5166 777.124 25.5553 778 25.7775C779.785 26.2295 781.021 27.2007 781.744 28.7221C782.186 29.6546 783.085 30.0162 783.911 29.5939C784.109 29.4919 784.608 29.0295 785.019 28.5672C786.355 27.0613 788.389 25.9945 790.586 25.6496C791.29 25.5398 793.869 25.5114 799.848 25.5476C807.81 25.5967 808.173 25.6096 809.13 25.8731C812.971 26.9295 815.025 28.8113 815.954 32.124C816.219 33.0655 816.727 33.524 817.506 33.5227C818.155 33.5227 818.395 33.3677 819.682 32.1253C821.455 30.4114 823.585 28.9482 826.188 27.6566C833.122 24.2148 839.95 25.0529 843.036 29.7244C843.928 31.074 844.276 32.319 844.276 34.1697C844.277 35.3902 844.223 35.8164 843.969 36.559C843.4 38.2315 842.859 39.0258 841.135 40.7216C839.448 42.3812 839.254 42.7079 839.444 43.5681C839.551 44.0485 840.18 44.6426 841.016 45.0533C841.375 45.229 842.813 45.7662 844.213 46.2454C849.771 48.1504 851.737 49.3334 852.762 51.3908C853.598 53.0736 853.642 54.7151 852.892 56.3476C851.803 58.7201 848.803 59.8825 845.768 59.1076C843.449 58.516 842.379 57.7889 838.994 54.5136C836.071 51.6839 835.33 51.1131 833.965 50.6365C832.509 50.1277 831.366 50.2439 830.446 50.9943C829.781 51.5367 829.393 52.1993 828.952 53.5489C828.74 54.1921 828.445 54.914 828.294 55.1568C827.578 56.305 826.12 56.4483 825.209 55.4603C824.859 55.0793 824.545 54.4542 823.923 52.8967C822.186 48.5585 820.134 45.9625 817.638 44.9474C816.754 44.5871 815.605 44.5328 814.916 44.8183C814.667 44.9203 814.187 45.2742 813.849 45.6048C812.671 46.7542 811.05 47.6325 809.177 48.1362C808.212 48.3958 807.716 48.4242 802.588 48.5042C797.486 48.5843 796.977 48.6127 796.232 48.8568C793.979 49.5917 792.878 50.9814 792.528 53.5231C792.211 55.831 791.706 56.9649 790.512 58.0446C789.352 59.0946 787.796 59.5286 786.229 59.2406C783.576 58.7511 782.232 56.6124 782.232 52.8838C782.232 51.4528 781.761 50.7011 780.862 50.7011C780.393 50.7011 779.977 50.9659 779.443 51.5987C776.441 55.1646 771.538 57.8884 766.051 59.0378C764.6 59.3413 764.066 59.3852 761.223 59.4291C758.465 59.4718 757.832 59.4434 756.612 59.2238ZM802.155 42.1707C805.017 41.7922 807.219 40.4827 808.15 38.6061C808.479 37.9435 808.525 37.7085 808.524 36.6882C808.524 35.717 808.473 35.4303 808.214 34.9446C807.428 33.4607 806.476 32.7129 804.553 32.0684L803.305 31.6513H799.26C795.384 31.6513 795.175 31.6642 794.237 31.9535C792.052 32.629 790.673 33.6725 789.944 35.2029C789.662 35.7945 789.604 36.098 789.604 37.0111C789.604 37.9913 789.653 38.2096 790.052 39.0555C790.867 40.7771 792.591 41.8529 795.04 42.1668C796.263 42.3244 800.978 42.3269 802.155 42.1707ZM830.033 41.069C832.843 40.3509 835.159 38.0133 834.902 36.1561C834.598 33.9592 832.27 32.833 829.317 33.4529C825.791 34.1917 823.264 37.0963 824.241 39.2828C824.91 40.7823 826.235 41.4552 828.272 41.3325C828.799 41.3002 829.591 41.1814 830.033 41.069Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/>
+<path fill="currentColor" transform="translate(747.55 25.5) translate(100.4 0.3) scale(1.6) translate(-99.54 -0.17)" fill-rule="evenodd" d="M99.54,3.29c0-1.82,1.33-3.12,3.14-3.12s3.12,1.32,3.12,3.12-1.3,3.12-3.12,3.12-3.14-1.32-3.14-3.12ZM105.1,3.29c.01-1.47-.98-2.49-2.42-2.49s-2.47,1.01-2.44,2.49c-.03,1.48.97,2.49,2.44,2.49s2.44-1.04,2.42-2.49ZM103.835,2.165A1.62,1.62 0 1 0 103.835,4.415L103.389,3.985A1.0,1.0 0 1 1 103.389,2.595Z"/>
+</svg>`;
+  if (onHome) { home.href = '#'; home.setAttribute('aria-current', 'page'); }
+  else { home.href = logo.getAttribute('href'); home.target = '_top'; }
+  items.unshift(home);
+  const li = [...items, contact].filter(Boolean).map((a, i) => {
+    const c = a.cloneNode(true); c.style.setProperty('--i', i); return '<li>' + c.outerHTML + '</li>'; }).join('');
+  m.innerHTML = '<div class="bar"><button type="button" class="jm-close" aria-label="Fermer le menu">fermer</button></div><ul>' + li + '</ul>';
+  document.body.appendChild(m);
+  let tm = 0;
+  const open = () => { clearTimeout(tm); m.classList.add('show'); void m.offsetWidth; m.classList.add('on'); document.documentElement.style.overflow = 'hidden';
+    navs.forEach((n) => { const b = n.querySelector('.mnav-btn'); if (b) b.setAttribute('aria-expanded', 'true'); }); m.querySelector('.jm-close').focus(); };
+  const close = () => { m.classList.remove('on'); document.documentElement.style.overflow = '';
+    navs.forEach((n) => { const b = n.querySelector('.mnav-btn'); if (b) { b.setAttribute('aria-expanded', 'false'); } });
+    tm = setTimeout(() => m.classList.remove('show'), 360); };
+  m.querySelector('.jm-close').addEventListener('click', close);
+  m.addEventListener('click', (e) => { const a = e.target.closest('a'); if (a) { if (a.getAttribute('href') === '#' && !a.hasAttribute('data-info') && !a.hasAttribute('data-contact')) e.preventDefault(); close(); } });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && m.classList.contains('on')) close(); });
+  // la barre mobile : « menu » à gauche, « contact » à droite
+  navs.forEach((n) => {
+    const c = contact ? contact.cloneNode(true) : null;
+    n.innerHTML = '<button type="button" class="mnav-btn" aria-expanded="false" aria-controls="jmenu">menu</button>';
+    if (c) n.appendChild(c);
+    n.querySelector('.mnav-btn').addEventListener('click', open);
+  });
+})();
+</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="navMorph" x="-20%" y="-40%" width="140%" height="180%" color-interpolation-filters="sRGB"><feTurbulence id="navNoise" type="fractalNoise" baseFrequency="0.04 0.055" numOctaves="1" seed="7" result="n"/><feDisplacementMap id="navDisp" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<script>
+/* petit logo JPR du menu : au survol, une ondulation liquide lente et douce (comme le grand logo de l'accueil) */
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const g = document.getElementById('navLogo') || document.querySelector('.jlogo .fx');
+  const hit = document.querySelector('a[aria-label="JPR, accueil"]');
+  const nn = document.getElementById('navNoise'), nd = document.getElementById('navDisp');
+  if (!g || !hit) return;
+  let h = 0, hT = 0, raf = 0, last = 0; const t0 = performance.now();
+  const step = (now) => {
+    const dt = Math.min(50, now - (last || now)); last = now;
+    const tt = (now - t0) / 1000;
+    h += (hT - h) * (1 - Math.pow(1 - 0.045, dt / 16.67));   // montée et retombée très douces
+    const e = h * h * (3 - 2 * h);
+    nn.setAttribute('baseFrequency', (0.04 + 0.006 * Math.sin(tt * 0.55)).toFixed(4) + ' ' + (0.055 + 0.006 * Math.cos(tt * 0.45)).toFixed(4));
+    nd.setAttribute('scale', (e * (2.4 + 0.6 * Math.sin(tt * 0.8))).toFixed(2));
+    if (hT === 0 && h < 0.005) { g.style.filter = ''; raf = 0; last = 0; return; }   // au repos : logo net, sans filtre
+    raf = requestAnimationFrame(step);
+  };
+  const on = (v) => { hT = v; if (v) g.style.filter = 'url(#navMorph)'; if (!raf) raf = requestAnimationFrame(step); };
+  hit.addEventListener('pointerenter', () => on(1)); hit.addEventListener('pointerleave', () => on(0));
+  hit.addEventListener('focus', () => on(1)); hit.addEventListener('blur', () => on(0));
+})();
+</script>
+
+<style>
+  /* contact : plein écran noir, l'adresse en très grand ; cache temporairement le reste de la page */
+  .jcopy { position: fixed; inset: 0; z-index: 9000; background: #000; color: #fff; display: flex; flex-direction: column; justify-content: center;
+    padding: 0 max(16px, calc(65 / 1600 * min(100vw, 1600px) + max(0px, (100vw - 1600px) / 2)));
+    font-family: "PP Mori", "Host Grotesk", "Helvetica Neue", Arial, sans-serif; cursor: pointer;
+    opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s .35s; }
+  .jcopy.on { opacity: 1; visibility: visible; transition: opacity .35s ease; }
+  /* « Copié » : bien visible, lettres qui montent une à une, puis un trait qui se trace dessous */
+  .jcopy .jlb { position: relative; display: inline-block; align-self: flex-start; font-size: clamp(22px, 2.8vw, 44px); line-height: 1.1; font-weight: 400; color: #fff; letter-spacing: -.02em; padding-bottom: .18em; }
+  .jcopy .jlb b { display: inline-block; font-weight: inherit; opacity: 0; translate: 0 .5em; transition: opacity .35s, translate .5s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--i) * 45ms + 80ms); }
+  .jcopy.on .jlb b { opacity: 1; translate: 0 0; }
+  .jcopy .jlb::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: .06em; min-height: 2px; background: #fff; transform: scaleX(0); transform-origin: 0 50%; transition: transform .5s cubic-bezier(.6,0,.2,1) .45s; }
+  .jcopy.on .jlb::after { transform: scaleX(1); }
+  .jcopy .tm { position: absolute; left: max(16px, calc(65 / 1600 * min(100vw, 1600px) + max(0px, (100vw - 1600px) / 2))); bottom: 28px; font-size: 16px; line-height: 1; font-weight: 400; color: rgba(255,255,255,.6); font-variant-numeric: tabular-nums; }
+  .jcopy .em { display: block; margin-top: .35em; font-size: clamp(34px, 8.4vw, 150px); font-weight: 400; line-height: 1; letter-spacing: -.035em;
+    color: #fff; text-decoration: none; overflow-wrap: anywhere; }
+  .jcopy .em:hover { text-decoration: underline; text-decoration-thickness: .04em; text-underline-offset: .12em; }
+  .jcopy .em { translate: 0 18px; transition: translate .6s cubic-bezier(.2,.8,.2,1); }
+  .jcopy.on .em { translate: 0 0; }
+  .jcopy .x { position: absolute; top: 24px; right: max(16px, calc(65 / 1600 * min(100vw, 1600px) + max(0px, (100vw - 1600px) / 2))); font-size: 16px; line-height: 1; font-weight: 400; color: rgba(255,255,255,.6); background: none; border: 0; cursor: pointer; padding: 8px 0; }
+  .jcopy .x:hover { color: #fff; }
+  /* copie : « Copié » en petit au-dessus, dont les lettres montent d'un masque une à une ; l'accent reste sur le courriel, en très grand */
+  .jcopy.cp .jlb { overflow: hidden; padding: .08em .04em .12em 0; }
+  .jcopy.cp .jlb b { opacity: 1; translate: 0 110%; transition: translate .7s cubic-bezier(.2, .8, .1, 1); transition-delay: calc(var(--i) * 50ms + 60ms); }
+  .jcopy.cp.on .jlb b { translate: 0 0; }
+  .jcopy.cp .jlb::after { display: none; }
+  .jcopy .em .caret { display: inline-block; width: 4px;   /* même épaisseur que la barre de progression */ height: .82em; margin-left: .04em; vertical-align: -.06em; background: currentColor; }
+  .jcopy.typed .em .caret { animation: jcaret 1s steps(1) infinite; }
+  @keyframes jcaret { 50% { opacity: 0; } }
+  .jcopy .em.cp { min-height: 1em; }
+  @media (prefers-reduced-motion: reduce) { .jcopy.cp .jlb b { transition: none; translate: 0 0; } }
+  .jcopy.on.out { opacity: 0; pointer-events: none; transition: opacity .5s cubic-bezier(.4, 0, .2, 1); }
+  .jcopy.on.out .jlb, .jcopy.on.out .em, .jcopy.on.out .tm { translate: 0 -16px; transition: translate .5s cubic-bezier(.4, 0, .2, 1); }
+  .jcopy.out .bar { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) { .jcopy.on.out .jlb, .jcopy.on.out .em, .jcopy.on.out .tm { translate: none; } }
+  .jcopy .bar { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: #fff; transform-origin: 0 50%; }
+  .jcopy.on .bar { animation: jtbar var(--dur, 4s) linear forwards; }
+  .jcopy.hold .bar { animation-play-state: paused; }
+  @keyframes jtbar { to { transform: scaleX(0); } }
+</style>
+<script>
+/* menu : « contact » copie l'adresse courriel et l'affiche en très grand, plein écran (clic, Échap ou quelques secondes : retour) ; « info » arrive bientôt */
+(() => {
+  const EMAIL = 'info@jprousseau.com', DUR = 3000;
+  const t = document.createElement('div'); t.className = 'jcopy'; t.setAttribute('role', 'dialog'); t.setAttribute('aria-live', 'polite'); t.setAttribute('aria-modal', 'true');
+  document.body.appendChild(t);
+  let hide = 0, left = DUR, t0 = 0;   // DUR : 3 s (en pause tant que le courriel est survolé)
+  // fermeture : tout reste figé tel quel (lettres, barre) pendant que l'ensemble s'efface en remontant légèrement, puis on remet à zéro
+  let outT = 0;
+  const close = () => {
+    clearTimeout(hide); clearInterval(tick);
+    if (!t.classList.contains('on') || t.classList.contains('out')) return;
+    t.classList.add('out');
+    outT = setTimeout(() => t.classList.remove('on', 'hold', 'out'), 520);
+  };
+  let tick = 0;
+  const arm = (ms) => { clearTimeout(hide); t0 = performance.now(); left = ms; hide = setTimeout(close, ms);
+    clearInterval(tick); const upd = () => { const tm = t.querySelector('.tm'); if (!tm) return;
+      const r = Math.max(0, left - (performance.now() - t0)); tm.textContent = `Fermeture dans ${Math.ceil(r / 1000)} s`; };
+    upd(); tick = setInterval(upd, 100); };
+  const em = () => t.querySelector('.em');
+  t.addEventListener('pointerover', (e) => { if (e.target.closest('.em') && !t.classList.contains('hold')) { clearTimeout(hide); clearInterval(tick); left -= performance.now() - t0; t.classList.add('hold'); const tm = t.querySelector('.tm'); if (tm) tm.textContent = 'En pause'; } });
+  t.addEventListener('pointerout', (e) => { if (e.target.closest('.em') && t.classList.contains('hold')) { t.classList.remove('hold'); arm(Math.max(900, left)); } });
+  t.addEventListener('click', (e) => { if (!e.target.closest('a.em')) close(); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && t.classList.contains('on')) close(); });
+  const show = (label, main, cp) => {
+    clearTimeout(outT); t.classList.remove('on', 'hold', 'out'); void t.offsetWidth;   // rejoue l'animation
+    t.classList.toggle('cp', !!cp);
+    const L = [...label].map((c, i) => `<b style="--i:${i}">${c}</b>`).join('');
+    const lb = `<span class="jlb" aria-label="${label}">${L}</span>`;
+    t.innerHTML = lb + main + `<span class="tm" aria-hidden="true"></span><i class="bar"></i>`;
+    t.style.setProperty('--dur', DUR + 'ms');
+    t.classList.add('on'); arm(DUR);
+  };
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(EMAIL); return true; } catch (e) {}
+    try { const ta = document.createElement('textarea'); ta.value = EMAIL; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy'); ta.remove(); return ok; } catch (e) { return false; }
+  };
+  const mail = `<a class="em" href="mailto:${EMAIL}">${EMAIL}</a>`;
+  // copie : le courriel s'écrit comme si quelqu'un le tapait, avec un curseur qui clignote ensuite
+  const mailCp = `<a class="em cp" href="mailto:${EMAIL}" aria-label="${EMAIL}"><span class="ty" aria-hidden="true"></span><i class="caret" aria-hidden="true"></i></a>`;
+  let typeT = 0;
+  const typeIn = () => {
+    clearTimeout(typeT);
+    const ty = t.querySelector('.em .ty'); if (!ty) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { ty.textContent = EMAIL; t.classList.add('typed'); return; }
+    t.classList.remove('typed'); let n = 0;
+    const step = () => {
+      ty.textContent = EMAIL.slice(0, ++n);
+      if (n < EMAIL.length) typeT = setTimeout(step, 18 + Math.random() * 22 + (EMAIL[n - 1] === '@' || EMAIL[n - 1] === '.' ? 45 : 0));   // ~0,6 s en tout : vif, pas théâtral   // rythme humain : petites hésitations après @ et .
+      else t.classList.add('typed');
+    };
+    typeT = setTimeout(step, 150);
+  };
+  document.querySelectorAll('a[data-contact]').forEach((a) => {
+    a.href = 'mailto:' + EMAIL; a.removeAttribute('target');
+    a.addEventListener('click', async (e) => {
+      e.preventDefault(); e.stopImmediatePropagation();
+      const ok = await copy();
+      show(ok ? 'Copié' : 'Écris-moi', ok ? mailCp : mail, ok);
+      if (ok) typeIn();
+    }, true);
+  });
+  document.querySelectorAll('a[data-info]').forEach((a) => {
+    a.addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation(); show('Info', '<span class="em">Bientôt ici</span>'); }, true);
+  });
+})();
+</script>
+
+<!-- grille de mise en page (5 colonnes de 278, gouttières de 20, marges de 65, sur 1600) : cachée ; touche G pour l'afficher ou la cacher -->
+<style>
+  .jgrid { position: fixed; inset: 0; z-index: 99999; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s .35s;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  html.jgrid-on .jgrid, html.jgrid-peek .jgrid { opacity: 1; visibility: visible; transition: opacity .15s ease; }
+  /* aperçu au survol (« Systèmes de design ») : les colonnes se tracent de haut en bas, l'une après l'autre */
+  .jgrid i { transform-origin: 50% 0; }
+  html.jgrid-peek:not(.jgrid-on) .jgrid i { animation: jgIn .32s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--k) * 40ms); }
+  @keyframes jgIn { from { transform: scaleY(0); } }
+  @media (prefers-reduced-motion: reduce) { html.jgrid-peek .jgrid i { animation: none; } }
+  .jgrid .in { position: relative; max-width: 1600px; height: 100%; margin: 0 auto; }
+  .jgrid i { position: absolute; top: 0; bottom: 0; background: rgba(255,40,40,.10); border-left: 1px solid rgba(255,40,40,.8); border-right: 1px solid rgba(255,40,40,.8); box-sizing: border-box; }
+  .jgrid b { position: absolute; top: 64px; left: 4px; font: 400 10px/1.2 ui-monospace, Menlo, monospace; color: #ff3030; }
+  .jgrid .c { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: rgba(255,40,40,.5); }
+</style>
+<script>
+(() => {
+  const g = document.createElement('div'); g.className = 'jgrid'; g.setAttribute('aria-hidden', 'true');
+  g.innerHTML = '<div class="in">' + [65, 363, 661, 959, 1257].map((x, k) =>
+    `<i style="--k:${k};left:${(x / 16).toFixed(4)}%;width:${(278 / 16).toFixed(4)}%"><b>col ${k + 1}</b></i>`).join('') + '<span class="c"></span></div>';
+  document.body.appendChild(g);
+  const root = document.documentElement;
+  try { if (localStorage.getItem('jgrid') === '1') root.classList.add('jgrid-on'); } catch (e) {}
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'g' && e.key !== 'G') return;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea, [contenteditable]')) return;
+    const on = root.classList.toggle('jgrid-on');
+    try { localStorage.setItem('jgrid', on ? '1' : '0'); } catch (e2) {}
+  });
+})();
+</script>
+
+</body></html>

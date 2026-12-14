@@ -1,0 +1,685 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="robots" content="noindex">
+<title>Atelier Macintosh</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  @font-face { font-family: "PP Mori"; font-weight: 400; font-display: swap; src: url("fonts/PPMori-Regular.woff2") format("woff2"); }
+  :root { --bg: #000; --fg: #F2F0EB; --dim: rgba(242,240,235,.5); --line: rgba(242,240,235,.18); --beige: 212, 206, 190;
+    --grot: "PP Mori", "Helvetica Neue", Arial, sans-serif; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font: 400 15px/1.35 var(--grot); letter-spacing: -.01em; }
+  .app { min-height: 100vh; display: flex; flex-direction: column; }
+  body { min-height: 100vh; padding-left: max(0px, env(safe-area-inset-left, 0px)); padding-right: max(0px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 20px 24px 0; flex-wrap: wrap; }
+  header h1 { font-weight: 400; font-size: inherit; margin: 0; }
+  header p { margin: 0; color: var(--dim); }
+  .views { flex: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: 0; }
+  .view { position: relative; display: flex; align-items: center; justify-content: center; min-height: 62vh; overflow: hidden;
+    touch-action: none; cursor: grab; user-select: none; }
+  .view:active { cursor: grabbing; }
+  .view + .view { border-left: 1px solid var(--line); }
+  .view .lbl { position: absolute; left: 24px; top: 20px; z-index: 2; color: var(--dim); pointer-events: none; }
+  .view .lbl b { color: var(--fg); font-weight: 400; }
+  .fly { position: relative; flex: none; width: var(--W, 420px); perspective: var(--persp, 600px); pointer-events: none; transform-origin: 50% 50%; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; padding: 16px 24px 22px; border-top: 1px solid var(--line); }
+  .bar .grp { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .bar .k { color: var(--dim); margin-right: 4px; }
+  button { font: inherit; color: var(--fg); background: none; border: 1px solid var(--line); border-radius: 4px; padding: 5px 10px; cursor: pointer; }
+  button:hover { border-color: var(--dim); }
+  button[aria-pressed="true"] { background: var(--fg); color: #000; border-color: var(--fg); }
+  button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .read { color: var(--dim); font-variant-numeric: tabular-nums; margin-left: auto; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 0 24px 22px; color: var(--dim); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 10px; height: 10px; border-radius: 2px; background: var(--c); display: inline-block; }
+  @media (max-width: 760px) {
+    .views { grid-template-columns: 1fr; }
+    .view { min-height: 52vh; }
+    .view + .view { border-left: 0; border-top: 1px solid var(--line); }
+    header, .bar, .legend { padding-left: 16px; padding-right: 16px; }
+    .view .lbl { left: 16px; }
+    .read { margin-left: 0; width: 100%; }
+  }
+
+  /* ===== le Mac du site, tel quel ===== */
+  .obj {
+    position: relative;
+    width: 100%; aspect-ratio: 1536 / 1024;
+    transform-style: preserve-3d;
+    transform:
+      translateZ(calc(var(--u) * var(--pz)))
+      rotateX(calc(var(--rx, 0) * 1deg))
+      rotateY(calc(var(--ry, 0) * 1deg))
+      translateZ(calc(var(--u) * var(--pz) * -1));
+  }
+  .obj img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    max-width: none; user-select: none; -webkit-user-drag: none;
+  }
+
+  /* façade */
+  .front { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  /* 17 nov. : plus de bordure entre la façade et le corps : la photo de la façade recule au plan où commence le corps (z = 0,3 u)
+     et elle est découpée exactement sur son contour (mêmes facettes que les arêtes arrondies qu'elle rejoint) */
+  .obj img.case, .obj .pl.case { transform: translateZ(calc(var(--u) * -.3)); }
+  /* (le contour est découpé dans la photo elle-même, case-cut.webp : un clip-path ou un masque sur la photo en 3D cassait l'affichage dans Chrome) */
+  .obj .slice { transform: translateZ(calc(var(--i) * var(--u) * -.11)); }   /* juste l'épaisseur entre la façade et les flancs */
+  .screen, .glare { position: absolute; left: 32.2001%; top: 14.5952%; width: 35.5144%; height: 40.1707%; }
+  /* l'écran est en retrait derrière l'encadrement : un large anneau sombre peint autour de lui (dans son propre plan, pour ne pas
+     dérégler l'ordre des plans 3D) remplit l'espace qu'on voit de biais entre l'encadrement et l'écran */
+  .screen { transform: translateZ(calc(var(--u) * -2.6)); border-radius: 4% / 5%; overflow: hidden; background: #0b0c0e;
+    box-shadow: 0 0 0 calc(var(--u) * 1.2) #1e1d1a, 0 0 0 calc(var(--u) * 3.6) #34312b; filter: brightness(calc(1 + var(--hov, 0) * .35)); }
+  .screen img {               /* tube cathodique : point → ligne → image, en noir et blanc 1 bit */
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    transform: scale(var(--crt-x, 0), var(--crt-y, 0));
+    filter: brightness(var(--crt-b, 1));
+    opacity: var(--crt-o, 0);
+    image-rendering: pixelated;
+  }
+  .screen::after {
+    content: ""; position: absolute; inset: 0;
+    -webkit-mask: url(mac3d/classic-glass-mask.png) center / 100% 100% no-repeat;
+            mask: url(mac3d/classic-glass-mask.png) center / 100% 100% no-repeat;
+    background: radial-gradient(120% 110% at 50% 50%, transparent 58%, rgba(0,0,0,.35) 100%);
+  }
+  .glare {
+    transform: translateZ(calc(var(--u) * -.6));
+    -webkit-mask: url(mac3d/classic-glass-mask.png) center / 100% 100% no-repeat;
+            mask: url(mac3d/classic-glass-mask.png) center / 100% 100% no-repeat;
+    background:
+      radial-gradient(55% 50% at var(--gx, 30%) var(--gy, 20%), rgba(255,255,255,.22), rgba(255,255,255,0) 70%),
+      linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,0) 45%);
+  }
+
+  /* volume : profil réel du Macintosh Classic II, relevé sur la vue de côté redressée —
+     flancs = la photo elle-même (silhouette, grille de haut-parleur, rainures, pied en retrait),
+     dessus plat, chanfrein arrière, dos vertical. La vue de côté est mise à l'échelle de la façade (×1.0239) pour que
+     le bas de la bande du logo tombe au même endroit sur les deux photos ; profondeur 54.937 u (u = 1 % de la largeur de l'image).
+     Les arêtes du dessus sont arrondies (rayon 1.9 u, comme les coins de la façade) : voir shell() dans le script. */
+  .face { position: absolute; }
+  .face.left, .face.right {
+    top: 2.44%; height: calc(var(--u) * 63.464);
+    width: calc(var(--u) * 54.637); transform-origin: 0 50%;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;   /* un flanc qui tourne le dos n'est pas dessiné */
+    background: url(mac3d/v3/side-right.webp) 0 0 / 100% 100% no-repeat;
+    -webkit-mask: url(mac3d/v3/side-right.webp) 0 0 / 100% 100% no-repeat;
+            mask: url(mac3d/v3/side-right.webp) 0 0 / 100% 100% no-repeat;
+  }
+  .face.left::before, .face.right::before {   /* reflet qui balaie le plastique pendant le tour */
+    content: ""; position: absolute; inset: 0; z-index: 1;
+    background: linear-gradient(90deg, transparent 38%, rgba(255,252,245,.26) 50%, transparent 62%) var(--spec, 130%) 0 / 260% 100% no-repeat;
+  }
+  .face.left  {               /* pivoté de l'autre côté pour regarder vers l'extérieur ; texture miroir */
+    left: calc(25.95% - var(--u) * 54.637); transform-origin: 100% 50%;
+    background-image: url(mac3d/v3/side-left.webp);
+    -webkit-mask-image: url(mac3d/v3/side-left.webp); mask-image: url(mac3d/v3/side-left.webp);
+    transform: translateZ(calc(var(--u) * -.3)) rotateY(-90deg); filter: brightness(var(--lL, .8)); }
+  .face.right { left: 73.98%; transform: translateZ(calc(var(--u) * -.3)) rotateY(90deg); filter: brightness(var(--lR, .6));
+    background-image: url(mac3d/v3/side-right.webp);
+    -webkit-mask-image: url(mac3d/v3/side-right.webp); mask-image: url(mac3d/v3/side-right.webp); }   /* 17 nov. (atelier) : textures de flanc nettoyées en haut (plus d'arête ni de poignée photographiées) */   /* côté droit : pas de grille de haut-parleur */
+
+  /* le pied en retrait : sous la bande du logo, la façade recule de 4.877 u (relevé sur la vue de côté) */
+  .face.foot {
+    left: 25.95%; width: 48.03%; top: calc(84.57% - var(--u) * 1.7); height: calc(var(--u) * 9.595);   /* 17 nov. : monte de 1,7 u : remplit lui-même les coins derrière les arrondis de la bande (plus de petit mur à part, plus de séparation) */
+    clip-path: polygon(0 0, 100% 0, calc(100% - var(--u) * 0.0000) calc(100% - var(--u) * 1.7000), calc(100% - var(--u) * 0.1294) calc(100% - var(--u) * 1.0494), calc(100% - var(--u) * 0.4979) calc(100% - var(--u) * 0.4979), calc(100% - var(--u) * 1.0494) calc(100% - var(--u) * 0.1294), calc(100% - var(--u) * 1.7000) calc(100% - var(--u) * 0.0000), calc(var(--u) * 1.7000) calc(100% - var(--u) * 0.0000), calc(var(--u) * 1.0494) calc(100% - var(--u) * 0.1294), calc(var(--u) * 0.4979) calc(100% - var(--u) * 0.4979), calc(var(--u) * 0.1294) calc(100% - var(--u) * 1.0494), calc(var(--u) * 0.0000) calc(100% - var(--u) * 1.7000));   /* 17 nov. : coins du bas arrondis en 4 facettes, exactement comme l'arête flanc / dessous */   /* 17 nov. (atelier) : s'arrête au dessous (avant : 8.703, dépassait de 0,8 u) */
+    transform: translateZ(calc(var(--u) * -4.877));
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    background:
+      linear-gradient(rgba(20,16,8,.55), rgba(20,16,8,.55)) 0 0 / 100% calc(var(--u) * 1.7) no-repeat,   /* la partie ajoutée (coins sous la bande) : même ombre que le haut du pied */
+      linear-gradient(180deg, rgba(20,16,8,.55), rgba(20,16,8,.18) 28%, transparent 60%) 0 calc(var(--u) * 1.7) / 100% calc(100% - var(--u) * 1.7) no-repeat,   /* ombre portée par la bande */
+      url(mac3d/v3/foot.webp) 0 calc(var(--u) * 1.7) / 100% calc(100% - var(--u) * 1.7) no-repeat,
+      rgb(191,185,170);
+    filter: brightness(var(--lF, .9));
+  }
+  .face.nook { display: none !important; }   /* 17 nov. : remplacé par le haut du pied, prolongé */
+  .face.nook {                 /* 17 nov. (atelier) : petit mur au fond de chaque coin arrondi de la bande (là où le pied commence) */
+    top: calc(var(--u) * (56.38 - 1.7)); width: calc(var(--u) * 1.7); height: calc(var(--u) * 1.7);
+    transform: translateZ(calc(var(--u) * -4.877)); background: rgb(191,185,170); filter: brightness(.5);
+    backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .face.nook.l { left: 25.95%; -webkit-mask: radial-gradient(circle at 100% 0, transparent 70.5%, #000 71%); mask: radial-gradient(circle at 100% 0, transparent 70.5%, #000 71%); }
+  .face.nook.r { left: calc(73.98% - var(--u) * 1.7); -webkit-mask: radial-gradient(circle at 0 0, transparent 70.5%, #000 71%); mask: radial-gradient(circle at 0 0, transparent 70.5%, #000 71%); }
+  .face.notch {                /* dessous de la bande du logo, qui surplombe le pied */
+    left: calc(25.95% + var(--u) * 1.7); width: calc(48.03% - var(--u) * 3.4); top: 84.57%; height: calc(var(--u) * 4.577); transform-origin: 50% 0;   /* 17 nov. : part du plan de la façade (0,3 u) */   /* 17 nov. (atelier) : s'arrête aux coins arrondis */
+    transform: translateZ(calc(var(--u) * -.3)) rotateX(-90deg); background: url(mac3d/v3/notch.webp) 0 0 / 100% 100% no-repeat, #8d877a; filter: brightness(.55);
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  }
+
+  .face.tp, .face.bottom, .face.back {
+    left: 25.9%; width: 48.13%;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.08), rgba(0,0,0,.10)),
+      url(mac3d/classic-plastic.webp) 0 0 / calc(var(--u) * 10) auto,
+      rgb(var(--beige));
+  }
+  /* dessus + chanfrein : des bandes qui suivent exactement le haut de la silhouette du flanc (relevé au sous-pixel),
+     pour que le flanc ne dépasse jamais du dessus ni du chanfrein. Générées dans le script du Mac. */
+  .face.tp { left: 0; top: 0; transform-origin: 0 0; }
+  .face.tp.ch { background: url(mac3d/v3/chamfer.webp) no-repeat; }   /* photo : poignée et aérations du haut */
+  .face.tp.tv { background: url(mac3d/v3/top.webp) no-repeat; }        /* photo vue de dessus, redressée : coutures, bandeau avant, creux de la poignée */
+  .face.tp.fil, .face.bb { background: none; }                               /* arêtes arrondies : teinte unie, du dessus vers le flanc */
+  .face.bottom {
+    top: calc(var(--u) * 64.275); height: calc(var(--u) * 50.060); transform-origin: 50% 0;   /* 17 nov. (4) : dos droit : va jusqu'au dos */
+    transform: translateZ(calc(var(--u) * -4.877)) rotateX(-90deg);   /* commence sous le pied en retrait */
+    left: calc(25.95% + var(--u) * 1.6); width: calc(48.03% - var(--u) * 3.2);   /* 17 nov. : s'arrête aux arêtes arrondies flanc / dessous */
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    background: url(mac3d/v3/bottom.webp) 0 0 / 100% 100% no-repeat;   /* photo vue de dessous : pieds, aérations, étiquette, trappe */
+    filter: brightness(.5);
+  }
+  .face.back {                 /* dos : la photo redressée (étiquette, prise, interrupteur, aérations, ports) */
+    top: calc(var(--u) * 14.808); height: calc(var(--u) * 49.467);
+    transform: translateZ(calc(var(--u) * -54.937)) rotateY(180deg);
+    clip-path: var(--bclip);   /* 17 nov. (4) : dos droit jusqu'en bas, coins du bas arrondis comme l'arête flanc / dessous */   /* 17 nov. (atelier) : coins du haut carrés (l'arrondi laissait un petit trou sous la fin de l'arête du chanfrein) ; le bas laisse place à l'arête arrondie */
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    background: url(mac3d/v3/back.webp) 0 0 / 100% 100% no-repeat;
+    filter: brightness(var(--lB, .7));
+  }
+
+  /* ===== vue « polygones » : aucune texture ; chaque face = aplat translucide + arêtes ===== */
+  .wire .obj { --e: rgba(242,240,235,.9); }
+  .wire .obj .face, .wire .obj .screen, .wire .obj .glare, .wire .obj .pl {
+    background: rgba(var(--c, 242,240,235), .07) !important; filter: none !important;
+    -webkit-mask: none !important; mask: none !important;
+    box-shadow: 0 0 0 .3px rgba(var(--c, 242,240,235), .95), inset 0 0 0 .3px rgba(var(--c, 242,240,235), .95) !important; }   /* 17 nov. : lignes plus minces (1,2 → 0,6 px) */   /* 17 nov. : arête centrée sur le bord : deux faces voisines se superposent en une seule ligne */
+  .wire .obj .face.tp { box-shadow: none !important; }   /* coque : l'arête suit la découpe réelle de la face (SVG) */
+  .wire .obj .pl.case > .edge polygon { fill: none !important; }
+  /* 17 nov. : coque en vue polygones : l'aplat est le polygone SVG (pas de clip-path, qui rognait les traits) ; les arêtes, un tracé à part */
+  .wire .obj .face.tp { background: none !important; }
+  .wire .obj .face.bottom { left: calc(25.95% + var(--u) * 1.7); width: calc(48.03% - var(--u) * 3.4); }   /* 17 nov. : pile sur le bord des arêtes arrondies (sans le débord de 0,1 u) */
+  .wire .obj .face.tp > .edge polygon { stroke: none !important; }
+  .wire .obj .face.tp > .edge path { fill: none; stroke: rgba(var(--c), .95); stroke-width: .6; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+  .wire .obj .face::before, .wire .obj .screen::after { display: none; }
+  .wire .obj img { opacity: 0; }
+  .wire.cull-off .obj * { backface-visibility: visible !important; -webkit-backface-visibility: visible !important; }
+  /* couleurs par famille */
+  .wire .obj .pl.case { --c: 242,240,235; }
+  .wire .obj .pl.slice { --c: 150,150,150; }
+  .wire .obj .screen, .wire .obj .glare { --c: 90,200,250; }
+  .wire .obj .face.left, .wire .obj .face.right { --c: 80,130,255; }
+  .wire .obj .face.tp.tv { --c: 255,150,60; }
+  .wire .obj .face.tp.ch { --c: 255,95,80; }
+  .wire .obj .face.tp.fil { --c: 255,214,10; }
+  .wire .obj .face.tp.rim { --c: 150,150,150; }
+  .wire .obj .face.back, .wire .obj .face.tp.bb { --c: 190,120,255; }
+  .wire .obj .face.bottom, .wire .obj .face.foot, .wire .obj .face.notch, .wire .obj .face.nook { --c: 60,210,120; }
+  /* flancs et façade : le polygone réel en SVG (le clip-path coupe les arêtes, on le retire) ; la silhouette de la photo en aplat pâle */
+  .wire .obj .face.left, .wire .obj .face.right { clip-path: none !important; box-shadow: none !important; background: none !important; }
+  .wire .obj .face.back { left: 25.95%; width: 48.03%; box-shadow: none !important; }
+  .wire .obj .face.foot { box-shadow: none !important; }   /* 17 nov. : ses bords sont partagés aussi (flancs, dessous, arêtes arrondies du bas) */   /* 17 nov. : pile entre les flancs ; aucune arête à lui : ses bords sont tous partagés (chanfrein, arrondis, flancs, dessous), tracés une seule fois par ses voisins */
+  .obj .edge { display: none; }
+  .wire .obj .edge { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .wire .obj .edge polygon { fill: rgba(var(--c), .07); stroke: rgba(var(--c), .95); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .obj .sil { display: none; }
+  .wire.sil-on .obj .sil { display: block; position: absolute; inset: 0; background: rgba(var(--c, 242,240,235), .16);
+    -webkit-mask: var(--m) 0 0 / 100% 100% no-repeat; mask: var(--m) 0 0 / 100% 100% no-repeat; }
+  .wire .obj .pl { position: absolute; inset: 0; }
+  .obj .pl { display: none; }
+  .wire .obj .pl { display: block; }
+  .wire .obj .pl.slice { transform: translateZ(calc(var(--i) * var(--u) * -.11)); }
+  /* les photos de la façade sont des plans rectangulaires (1536 × 1024, avec du vide autour) : cadre pointillé, pas d'aplat */
+  .wire .obj .pl { background: none !important; box-shadow: none !important; outline: 1px dashed rgba(var(--c), .45); outline-offset: -1px; }
+  .wire .obj .pl.slice { outline-color: rgba(var(--c), .22); }
+  .wire .obj .pl .sil { background: rgba(var(--c), .1); }
+  .wire .obj .pl.case .sil { background: rgba(var(--c), .2); }
+  .wire .obj .edge polygon { stroke-width: .6; }   /* 17 nov. : plus mince (1,2 → 0,6) */
+  /* 17 nov. : par défaut, des faces opaques (teinte sombre) et seulement celles tournées vers nous : on ne voit plus les arêtes
+     de derrière à travers le volume. « Faces cachées » repasse en transparence, avec les faces de dos. */
+  .wire:not(.cull-off) .obj .face, .wire:not(.cull-off) .obj .screen {
+    background: color-mix(in srgb, rgb(var(--c, 242,240,235)) 16%, #050505) !important;
+    backface-visibility: hidden !important; -webkit-backface-visibility: hidden !important; }
+  .wire:not(.cull-off) .obj .face.tp { backface-visibility: visible !important; -webkit-backface-visibility: visible !important; }   /* dessus, chanfrein, arêtes : posés à l'envers (normale vers l'intérieur), comme sur le site : jamais masqués */
+  .wire:not(.cull-off) .obj .face.left, .wire:not(.cull-off) .obj .face.right { background: none !important; }
+  .wire:not(.cull-off) .obj .edge polygon { fill: color-mix(in srgb, rgb(var(--c)) 16%, #050505); }
+  .wire:not(.cull-off) .obj .sil { background: color-mix(in srgb, rgb(var(--c, 242,240,235)) 30%, #050505) !important; }
+  .wire:not(.cull-off) .obj .pl, .wire:not(.cull-off) .obj .glare { backface-visibility: hidden !important; -webkit-backface-visibility: hidden !important; }
+  .wire .obj .glare { background: none !important; }
+  .wire:not(.cull-off) .obj .pl { outline: 0; }   /* les cadres des plans photo (avec leur vide autour) seulement en mode transparent */
+</style>
+<div class="app">
+<header>
+  <h1>Atelier Macintosh</h1>
+  <p>Glisser pour tourner · molette ou pincer pour zoomer · Maj + glisser (ou clic droit) pour déplacer · double-clic pour recentrer</p>
+</header>
+<main class="views">
+  <section class="view" id="vTex" aria-label="Macintosh avec textures"><div class="lbl"><b>Textures</b> · tel que sur le site</div></section>
+  <section class="view wire sil-on" id="vWire" aria-label="Macintosh sans textures : faces et polygones"><div class="lbl"><b>Polygones</b> · <span id="nFaces"></span></div></section>
+</main>
+<div class="bar">
+  <div class="grp"><span class="k">Vue</span>
+    <button type="button" data-v="0,0">Face</button>
+    <button type="button" data-v="-12,-35">3/4</button>
+    <button type="button" data-v="0,-90">Profil</button>
+    <button type="button" data-v="-70,-20">Dessus</button>
+    <button type="button" data-v="-10,180">Dos</button>
+    <button type="button" data-v="65,-25">Dessous</button>
+  </div>
+  <div class="grp">
+    <button type="button" id="bSpin" aria-pressed="false">Tour auto</button>
+    <button type="button" id="bCull" aria-pressed="false">Faces cachées</button>
+    <button type="button" id="bSil" aria-pressed="true">Silhouettes</button>
+  </div>
+  <div class="grp"><span class="k">Détail</span>
+    <button type="button" data-q="8,4" aria-pressed="false">Avant</button>
+    <button type="button" data-q="4,4" aria-pressed="true">Allégé</button>
+  </div>
+  <div class="grp"><span class="k">Zoom</span>
+    <button type="button" id="zOut" aria-label="Dézoomer">−</button>
+    <button type="button" id="zReset" aria-label="Revenir à 100 %">100 %</button>
+    <button type="button" id="zIn" aria-label="Zoomer">+</button>
+  </div>
+  <span class="read" id="read"></span>
+</div>
+<div class="legend" id="legend"></div>
+</div>
+<template id="tpl">
+  <div class="fly"><div class="obj" role="img">
+    <div class="face back"></div>
+    <div class="face bottom"></div>
+    <div class="face left"></div>
+    <div class="face right"></div>
+    <div class="face foot"></div>
+    <div class="face notch"></div>
+    <div class="face nook l"></div>
+    <div class="face nook r"></div>
+    <div class="screen front"><img src="mac3d/ville-titre.png" alt="" decoding="async"></div>
+    <div class="glare front"></div>
+    <img class="case front" src="mac3d/v3/case-cut.webp" alt="" decoding="async">
+  </div></div>
+</template>
+<script>
+(() => {
+const Q = { nf: 4, rc: 4 };   // niveau de détail : bandes par arête arrondie, segments par coin de la bordure de façade
+// le code du Mac du site, repris tel quel (façade, coque, arêtes arrondies), appliqué à un Mac donné
+function buildMac(obj) {
+  // 17 nov. : vue polygones : aucun débord (les petits chevauchements qui évitent les fentes sur la vue texturée y décalaient
+  // les arêtes voisines : deux lignes côte à côte au lieu d'une)
+  const T = obj.closest('#vWire') ? 0 : 1;
+  const NS = 'http://www.w3.org/2000/svg';
+  // 17 nov. (atelier) : l'épaisseur de la façade n'est plus faite de 8 photos empilées (on voyait leurs 8 bords en biais) :
+  // c'est une vraie bordure, une bande fine qui relie le contour de la façade au corps du Mac (voir rim dans shell())
+
+  // ---------- la coque : dessus, chanfrein et arêtes arrondies, posés exactement sur les flancs ----------
+  // Profil [profondeur, hauteur] en u (depuis l'avant et le haut de l'image) : dessus plat, puis le chanfrein relevé sur la
+  // silhouette du flanc (enveloppe extérieure). Le long de ce profil : le dessus (bandes) et, de chaque côté, une arête
+  // arrondie de rayon 1.9 u (8 facettes) qui rejoint le flanc. Les flancs sont coupés juste sous l'arrondi : aucun jour,
+  // aucun débord, et l'arrondi continue celui des coins de la façade.
+  const SH = { RC: 1.7, BOT: 64.275, DEP: 54.937, RB: 2.1, XL: 25.95, XR: 73.98, R: 1.9, PR: [[0.3, 1.7], [44.636, 1.7], [45.6, 1.86], [46.584, 2.593], [49.0, 5.29], [54.598, 14.035], [54.937, 14.808]], CH0: 2, D: 54.637, TOP: 1.627, HS: 63.464, PJ: 3, TAP: 3 };   // TAP : longueur où l'arête flanc / dessous s'amincit jusqu'au coin vif du dos
+  const shellEls = [], RIM_N = 2 * (2 * 9 + 2 * 5);   // 17 nov. : la bordure en triangles (2 par facette), coins du haut jusqu'à 8 segments   // place pour le niveau de détail le plus fin
+  {
+    const back = obj.querySelector('.face.back');
+    const n = SH.PR.length - 1, NF = 8;
+    for (let i = 0; i < n * (1 + 2 * NF) + 6 + 8 + 8 + 48 + RIM_N; i++) { const d = document.createElement('div'); d.className = 'face tp'; const sv = document.createElementNS(NS, 'svg'); sv.setAttribute('class', 'edge'); sv.setAttribute('viewBox', '0 0 100 100'); sv.setAttribute('preserveAspectRatio', 'none'); sv.appendChild(document.createElementNS(NS, 'polygon')); sv.appendChild(document.createElementNS(NS, 'path')); d.appendChild(sv); back.after(d); shellEls.push(d); }
+    // les flancs, coupés juste sous l'arrondi (polygone en % de chaque flanc)
+    const off = SH.PR.map((q, i) => {
+      // 17 nov. : décalage en onglet (comme les bandes de l'arrondi) : le bord du flanc tombe pile sur l'arête de la première bande, plis compris
+      const nrm = (j) => { const a = SH.PR[j], b = SH.PR[j + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; };
+      const n1 = nrm(Math.max(0, i - 1)), n2 = nrm(Math.min(n - 1, i)), k = 1 + n1[0] * n2[0] + n1[1] * n2[1], d = SH.R - .12 * T;
+      return [q[0] + d * (n1[0] + n2[0]) / k, q[1] + d * (n1[1] + n2[1]) / k];   // 17 nov. (atelier) : le flanc glisse un peu sous l’arête arrondie : plus de fine ligne sombre entre les deux   // décalé vers l'intérieur, perpendiculairement au profil
+    });
+    const poly = (mirror) => {
+      const pt = (z, y) => `${(mirror ? 100 - (z - 0.3) / SH.D * 100 : (z - 0.3) / SH.D * 100).toFixed(3)}% ${((y - SH.TOP) / SH.HS * 100).toFixed(3)}%`;
+      const last = off[off.length - 1];
+      // 17 nov. (atelier) : le flanc monte jusqu'au haut du dos (plus de triangle vide sous la fin de l'arête),
+      // s'arrête au dessous (avec l'arrondi dos-dessous) et suit le retrait du pied à l'avant
+      const { BOT, RB, DEP } = SH, FOOT_Y = 56.38, FOOT_Z = 4.877, arc = [];
+      // 17 nov. (2) : sous l'arrondi du dos, le flanc suit l'arrondi entier (4 cordes, comme les bandes du dos), puis remonte au bout de l'arête flanc / dessous
+      arc.push(pt(DEP, BOT - SH.RC + .04 * T));   // 17 nov. (4) : dos droit : le flanc descend tout droit jusqu'à l'arête arrondie flanc / dessous
+      return 'polygon(' + [pt(0.3, off[0][1]), ...off.map(([z, y]) => pt(Math.max(0.3, z), y)), pt(DEP, SH.PR[n][1] + (SH.R - .12 * T) * Math.hypot(SH.PR[n][0] - SH.PR[n - 1][0], SH.PR[n][1] - SH.PR[n - 1][1]) / (SH.PR[n][0] - SH.PR[n - 1][0])), ...arc,   // 17 nov. : le bord du flanc suit l'arrondi jusqu'au dos
+        pt(FOOT_Z, BOT - SH.RC + .04 * T), pt(FOOT_Z, FOOT_Y - SH.RC), pt(0.3, FOOT_Y - SH.RC)].join(', ') + ')';
+    };
+    obj.querySelector('.face.right').style.clipPath = poly(false);
+    obj.querySelector('.face.left').style.clipPath = poly(true);
+  }
+  const shell = (u) => {
+    const P = (x, y, z) => [x * u, y * u, -z * u];
+    // 17 nov. : découpe d'une face (points en % de la face) ; la vue polygones trace la même découpe en arête (une seule ligne, centrée)
+    const clip = (el, pts) => { if (T) el.style.clipPath = 'polygon(' + pts.map(([x, y]) => `${(+x).toFixed(3)}% ${(+y).toFixed(3)}%`).join(', ') + ')';
+      const pg = el.querySelector('.edge polygon'); if (pg) pg.setAttribute('points', pts.map(([x, y]) => `${(+x).toFixed(3)},${(+y).toFixed(3)}`).join(' '));
+      const ph = el.querySelector('.edge path'); if (ph) ph.setAttribute('d', 'M' + pts.map(([x, y]) => `${(+x).toFixed(3)} ${(+y).toFixed(3)}`).join('L') + 'Z'); };
+    // 17 nov. : soudures : une arête partagée n'est tracée que par une seule des deux faces (pas deux traits superposés qui se hachurent)
+    const lines = (el, segs2) => { const ph = el.querySelector('.edge path'); if (ph) ph.setAttribute('d', segs2.map(([[x0, y0], [x1, y1]]) => `M${(+x0).toFixed(3)} ${(+y0).toFixed(3)}L${(+x1).toFixed(3)} ${(+y1).toFixed(3)}`).join('')); };
+    const quad = (el, O, A, B) => {   // O : coin ; A : le long du profil ; B : en travers
+      el.style.display = ''; el.style.clipPath = '';
+      const pg = el.querySelector('.edge polygon'); if (pg) pg.setAttribute('points', '0,0 100,0 100,100 0,100');
+      const ph = el.querySelector('.edge path'); if (ph) ph.setAttribute('d', 'M0 0H100V100H0Z');
+      const o = P(...O), a = P(...A), b = P(...B);
+      const X = [b[0] - o[0], b[1] - o[1], b[2] - o[2]], Yv = [a[0] - o[0], a[1] - o[1], a[2] - o[2]];
+      const w = Math.hypot(...X), hh = Math.hypot(...Yv);
+      const x = X.map((v) => v / w), y = Yv.map((v) => v / hh);
+      const zz = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]];
+      el.style.width = w.toFixed(2) + 'px'; el.style.height = hh.toFixed(2) + 'px';
+      el.style.transform = `matrix3d(${x.map((v) => v.toFixed(6))},0,${y.map((v) => v.toFixed(6))},0,${zz.map((v) => v.toFixed(6))},0,${o.map((v) => v.toFixed(3))},1)`;
+    };
+    const { XL, XR, R, PR, CH0 } = SH, n = PR.length - 1, NF = Q.nf, ov = 0.02 * T;   // 17 nov. : chevauchement réduit (0,1 → 0,02) : aux plis du profil, il faisait dépasser de petits triangles   // 17 nov. : 4 bandes par arrondi (avant : 8)
+    let s = 0, sc = 0;
+    const segs = [];
+    for (let i = 0; i < n; i++) {
+      const [z0, y0] = PR[i], [z1, y1] = PR[i + 1], len = Math.hypot(z1 - z0, y1 - y0);
+      if (i === CH0) sc = s;
+      segs.push({ z0, y0, z1, y1, len, s }); s += len;
+    }
+    const LC = s - sc, sc0 = sc;   // sc0 : longueur du dessus (photo vue de dessus), LC : du chanfrein
+    let e = 0;
+    // 17 nov. (atelier) : ombrage lissé, sans ajouter de faces : la teinte de chaque bande est un dégradé qui part de la valeur
+    // de sa voisine (ombrage « de Gouraud ») au lieu d'un aplat ; plus de paliers ni de lignes entre les bandes
+    const segLum = segs.map((g) => 1 - 0.15 * Math.min(1, Math.max(0, Math.atan2(g.y1 - g.y0, g.z1 - g.z0))));
+    const vLum = segs.map((g, i) => i ? (segLum[i - 1] + segLum[i]) / 2 : segLum[0]).concat([segLum[n - 1]]);
+    const C = [191, 185, 170], rgbK = (k) => `rgb(${C.map((c) => Math.round(Math.min(255, c * k))).join(',')})`;
+    // dégradé en travers d'une facette d'arête arrondie : la couleur à chaque bord est calculée dans le CSS à partir des lumières
+    // du moment (--lT, --lL…), donc deux facettes voisines ont exactement la même teinte à leur bord commun, quel que soit l'angle
+    const across = (el, f, p0, p1) => {   // f(φ) : expression CSS de la luminosité à l'angle φ
+      const col = (p) => `rgb(${C.map((c) => `calc(${c} * (${f(p)}))`).join(', ')})`;
+      el.style.backgroundColor = 'transparent'; el.style.filter = 'none';
+      el.style.backgroundImage = `linear-gradient(90deg, ${col(p0)}, ${col(p1)})`;
+    };
+    for (let i = 0; i < n; i++) {
+      const g = segs[i], tz = (g.z1 - g.z0) / g.len, ty = (g.y1 - g.y0) / g.len;
+      const ch = i >= CH0, slope = Math.min(1, Math.max(0, Math.atan2(g.y1 - g.y0, g.z1 - g.z0)));
+      const a0 = i ? ov : 0, a1 = i < n - 1 ? ov : 0;   // léger chevauchement le long du profil : aucune ligne
+      // 17 nov. : aux plis du profil, une bande enfoncée de dn sous la surface se raccourcit de dn · tan(φ/2) (φ : angle du pli) :
+      // chaque bande d'arrondi est coupée en onglet aux deux bouts, comme un cadre ; plus de pointes qui se croisent
+      const turn = (j) => { if (j <= 0 || j >= n) return 0; const a = segs[j - 1], b = segs[j];
+        const d1 = [(a.z1 - a.z0) / a.len, (a.y1 - a.y0) / a.len], d2 = [(b.z1 - b.z0) / b.len, (b.y1 - b.y0) / b.len];
+        return Math.tan(Math.atan2(d1[0] * d2[1] - d1[1] * d2[0], d1[0] * d2[0] + d1[1] * d2[1]) / 2); };
+      const kS = turn(i), kE = turn(i + 1);
+      const sAt = (dn) => i ? dn * kS - ov : 0, eAt = (dn) => i < n - 1 ? g.len - dn * kE + ov : g.len + dn * ty / tz;   // 17 nov. : le dernier segment va jusqu'au plan du dos (l'arrondi s'y pose exactement)
+      // point du profil à l'abscisse t, en x, enfoncé de dn perpendiculairement au profil
+      const at = (t, x, dn) => [x, g.y0 + ty * t + tz * dn, g.z0 + tz * t - ty * dn];
+      const lum = (1 - 0.15 * slope).toFixed(3);
+      // le dessus
+      const top = shellEls[e++];
+      top.className = 'face tp' + (ch ? ' ch' : ' tv');
+      quad(top, at(-a0, XL + R - .08 * T, 0), at(g.len + a1, XL + R - .08 * T, 0), at(-a0, XR - R + .08 * T, 0));   // déborde un peu sous les arêtes arrondies
+      top.style.filter = 'brightness(var(--lT, .95))';
+      lines(top, [[[0, 0], [0, 100]], [[100, 0], [100, 100]]].concat(i ? [[[0, 0], [100, 0]]] : [], i === n - 1 ? [[[0, 100], [100, 100]]] : []));
+      const lumG = `linear-gradient(rgba(0,0,0,${(1 - vLum[i]).toFixed(3)}), rgba(0,0,0,${(1 - vLum[i + 1]).toFixed(3)}))`;
+      top.style.backgroundImage = `${lumG}, url(mac3d/v3/${ch ? 'chamfer' : 'top'}.webp)`; top.style.backgroundRepeat = 'no-repeat'; top.style.backgroundColor = 'rgb(191,185,170)';   // le débord hors de la photo reste du plastique
+      if (ch) {
+        top.style.backgroundSize = `100% 100%, ${((XR - XL) * u).toFixed(2)}px ${(LC * u).toFixed(2)}px`;
+        top.style.backgroundPosition = `0 0, ${((-R + .08) * u).toFixed(2)}px ${(-(g.s - sc - a0) * u).toFixed(2)}px`;
+      } else {
+        top.style.backgroundSize = `100% 100%, ${((XR - XL) * u).toFixed(2)}px ${(sc0 * u).toFixed(2)}px`;
+        top.style.backgroundPosition = `0 0, ${((-R + .08) * u).toFixed(2)}px ${(-(g.s - a0) * u).toFixed(2)}px`;
+      }
+      // les arêtes arrondies, de chaque côté : de φ = 0 (le flanc) à φ = 90° (le dessus)
+      for (const side of [-1, 1]) {
+        const cx = side < 0 ? XL + R : XR - R;
+        for (let f = 0; f < NF; f++) {
+          // 17 nov. (atelier) : chaque facette déborde un peu sur ses voisines : plus de fines lignes sombres entre elles
+          // 17 nov. : facettes posées exactement sur les cordes de l'arrondi, prolongées un peu le long de la corde (plus de débord en pointe à l'avant)
+          const p0 = f / NF * Math.PI / 2, p1 = (f + 1) / NF * Math.PI / 2, EX = .03 * T;
+          let X0 = cx + side * R * Math.cos(p0), N0 = R - R * Math.sin(p0);
+          let X1 = cx + side * R * Math.cos(p1), N1 = R - R * Math.sin(p1);
+          { const dx = X1 - X0, dy = N1 - N0, dl = Math.hypot(dx, dy); X0 -= dx / dl * EX; N0 -= dy / dl * EX; X1 += dx / dl * EX; N1 += dy / dl * EX; }
+          const el = shellEls[e++];
+          el.className = 'face tp fil';
+          { const s0 = sAt(N0), s1 = sAt(N1), e0 = eAt(N0), e1 = eAt(N1), sm = Math.min(s0, s1), em = Math.max(e0, e1), H = em - sm;
+            quad(el, at(sm, X0, N0), at(em, X0, N0), at(sm, X1, N1));
+            const fy = (v) => (v - sm) / H * 100;
+            clip(el, [[0, fy(s0)], [100, fy(s1)], [100, fy(e1)], [0, fy(e0)]]);
+            lines(el, [].concat(f < NF - 1 ? [[[100, fy(s1)], [100, fy(e1)]]] : [], i ? [[[0, fy(s0)], [100, fy(s1)]]] : [], i === n - 1 ? [[[0, fy(e0)], [100, fy(e1)]]] : [])); }
+          const m = Math.sin((p0 + p1) / 2);   // 1 = tourné vers le haut, 0 = vers le côté
+          el.style.filter = `brightness(calc(var(--lT, .95) * ${(m * lum).toFixed(3)} + var(${side < 0 ? '--lL' : '--lR'}, .8) * ${(1 - m).toFixed(3)}))`;
+          // teinte : celle du dessus (photo vue de dessus) vers celle du flanc (photo de profil)
+          const sideL = side < 0 ? '--lL' : '--lR';
+          el.style.filter = '';
+          across(el, (p) => `var(--lT, .95) * ${(Math.sin(p) * lum).toFixed(4)} + var(${sideL}, .8) * ${(1 - Math.sin(p)).toFixed(4)}`, p0, p1);
+        }
+      }
+    }
+    // l'arête arrondie entre le dos et le dessous (rayon RB, comme sur la silhouette du profil)
+    const { BOT, DEP, RB } = SH;
+    for (let f = 0; f < 0; f++) {   // 17 nov. (4) : plus d'arrondi entre le dos et le dessous (dos droit)
+      const p0 = f / 4 * Math.PI / 2, p1 = (f + 1) / 4 * Math.PI / 2;
+      const pt = (x, p) => [x, BOT - RB + RB * Math.sin(p), DEP - RB + RB * Math.cos(p)];
+      const el = shellEls[e++];
+      el.className = 'face tp bb';
+      quad(el, pt(XL, p0), pt(XR, p0), pt(XL, p1));
+      lines(el, f < 3 ? [[[100, 0], [100, 100]]] : []);   // soudures : seulement le pli vers la bande suivante (les autres bords : dos, dessous, flancs)
+      across(el, (p) => `var(--lB, .7) * ${(1 - Math.sin(p)).toFixed(4)} + ${(0.5 * Math.sin(p)).toFixed(4)}`, p0, p1);
+    }
+    // 17 nov. (atelier) : coins arrondis sous la bande du logo (rayon 1.7 u, comme les coins de la façade),
+    // du flanc au dessous de la bande, sur la profondeur du retrait du pied
+    { const RC = SH.RC, FY = 56.38, FZ = 4.877, NC = 4, OV = .045;
+      for (const side of [-1, 1]) {
+        const cx = side < 0 ? XL + RC : XR - RC, cy = FY - RC;
+        for (let f = 0; f < NC; f++) {
+          const p0 = f / NC * Math.PI / 2, p1 = (f + 1) / NC * Math.PI / 2;   // 17 nov. : sur les cordes exactes, prolongées le long de la corde
+          const P0 = [cx + side * RC * Math.cos(p0), cy + RC * Math.sin(p0)], P1 = [cx + side * RC * Math.cos(p1), cy + RC * Math.sin(p1)];
+          { const dx = P1[0] - P0[0], dy = P1[1] - P0[1], dl = Math.hypot(dx, dy); P0[0] -= dx / dl * .03 * T; P0[1] -= dy / dl * .03 * T; P1[0] += dx / dl * .03 * T; P1[1] += dy / dl * .03 * T; }
+          const el = shellEls[e++];
+          el.className = 'face tp fil cf';
+          quad(el, [P0[0], P0[1], 0.3], [P0[0], P0[1], FZ], [P1[0], P1[1], 0.3]);
+          lines(el, [[[0, 100], [100, 100]]].concat(f < NC - 1 ? [[[100, 0], [100, 100]]] : []));   // soudures : le bout arrière (au pied) et l'arête vers la bande suivante
+          const m = Math.sin((p0 + p1) / 2);   // 0 = tourné vers le côté, 1 = vers le bas
+          across(el, (p) => `var(${side < 0 ? '--lL' : '--lR'}, .8) * ${(1 - Math.sin(p)).toFixed(4)} + ${(0.55 * Math.sin(p)).toFixed(4)}`, p0, p1);
+        }
+      }
+    }
+    // l'épaisseur de la façade : une bande qui part du contour de la façade (z = 0, coins arrondis de la photo)
+    // et rejoint le corps à z = 0.3 (flancs, arêtes arrondies du dessus, coins arrondis de la bande) ; ouverte en bas (dessous de la bande)
+    { const FX0 = 25.78, FX1 = 74.15, FY0 = 1.63, FY1 = 56.38, FR = 1.65, BZ = 0.3, RT = SH.R, RCb = SH.RC, PT = SH.PR[0][1];
+      // coins : [centre avant, rayon avant, centre arrière, rayon arrière, angle de départ] ; l'angle suit l'écran (y vers le bas)
+      const corners = [
+        [[FX0 + FR, FY1 - FR], FR, [XL + RCb, FY1 - RCb], RCb, 90],     // bas gauche → gauche
+        [[FX0 + FR, FY0 + FR], FR, [XL + RT, PT + RT], RT, 180],        // haut gauche
+        [[FX1 - FR, FY0 + FR], FR, [XR - RT, PT + RT], RT, 270],        // haut droit
+        [[FX1 - FR, FY1 - FR], FR, [XR - RCb, FY1 - RCb], RCb, 0],      // droite → bas droit
+      ];
+      const Fp = [], Bp = [], Th = [];
+      for (const [fc, fr, bc, br, a0] of corners) { const nk = br === RT ? Q.nf : 4; for (let k = 0; k <= nk; k++) {   // 17 nov. : autant de segments que de bandes de l'arrondi qu'il rejoint
+        const t = (a0 + k / nk * 90) * Math.PI / 180;
+        Fp.push([fc[0] + fr * Math.cos(t), fc[1] + fr * Math.sin(t), 0]); Bp.push([bc[0] + br * Math.cos(t), bc[1] + br * Math.sin(t), BZ]); Th.push(t);
+      } }
+      const lit = (t) => {   // éclairage selon la direction de la bordure : gauche, dessus, droite ou dessous
+        const w = [Math.max(0, -Math.cos(t)), Math.max(0, -Math.sin(t)), Math.max(0, Math.cos(t)), Math.max(0, Math.sin(t))], sw = w[0] + w[1] + w[2] + w[3];
+        return `var(--lL, .8) * ${(w[0] / sw).toFixed(4)} + var(--lT, .95) * ${(w[1] / sw).toFixed(4)} + var(--lR, .6) * ${(w[2] / sw).toFixed(4)} + ${(0.55 * w[3] / sw).toFixed(4)}`;
+      };
+      // 17 nov. : chaque facette de la bordure en deux triangles (avant et arrière n'ont pas le même rayon : un parallélogramme laissait
+      // de petits jours et des pointes entre les facettes) ; chaque triangle est agrandi d'un poil pour recouvrir les joints
+      const col = (t) => `rgb(${C.map((c) => `calc(${c} * (${lit(t)}))`).join(', ')})`;
+      const tri = (O, A, B, c0, c1) => {
+        const el = shellEls[e++];
+        const g = [0, 1, 2].map((i) => (O[i] + A[i] + B[i]) / 3);
+        const grow = (P) => { const d = Math.hypot(P[0] - g[0], P[1] - g[1], P[2] - g[2]) || 1; return P.map((v, i) => v + (v - g[i]) / d * .02); };
+        el.className = 'face tp rim';
+        quad(el, grow(O), grow(A), grow(B));
+        clip(el, [[0, 0], [100, 0], [0, 100]]);
+        el.style.backgroundColor = 'transparent'; el.style.filter = 'none';
+        el.style.backgroundImage = `linear-gradient(90deg, ${c0}, ${c1})`;
+      };
+      // 17 nov. : contour de la façade = contour du corps à z = 0,3 (cordes des arrondis), un poil plus grand pour recouvrir le bout des bandes
+      { const dl = .03 * T, pts = [], H = 100 * 1024 / 1536;   // y en % de la hauteur de l'image
+        const arc = (cx, cy, r, sx, sy, n, rev) => { for (let k = 0; k <= n; k++) { const q = (rev ? n - k : k) / n * Math.PI / 2; pts.push([cx + sx * (r + dl) * Math.cos(q), cy + sy * (r + dl) * Math.sin(q)]); } };
+        arc(XL + RT, PT + RT, RT, -1, -1, Q.nf, false);    // haut gauche : du flanc au dessus
+        arc(XR - RT, PT + RT, RT, 1, -1, Q.nf, true);      // haut droit : du dessus au flanc
+        arc(XR - RCb, FY1 - RCb, RCb, 1, 1, 4, false);     // bas droit (bande du logo)
+        arc(XL + RCb, FY1 - RCb, RCb, -1, 1, 4, true);     // bas gauche
+        obj.style.setProperty('--fclip', 'polygon(' + pts.map(([x, y]) => `${x.toFixed(3)}% ${(y / H * 100).toFixed(3)}%`).join(', ') + ')');
+        obj.style.setProperty('--fmask', `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 ${H.toFixed(4)}' preserveAspectRatio='none'><polygon points='${pts.map(([x, y]) => `${x.toFixed(3)},${y.toFixed(3)}`).join(' ')}'/></svg>`)}")`);
+        // 17 nov. : vue polygones : le contour de la façade tracé en arête, pile sur le bout des bandes du corps (arêtes soudées)
+        { const plc = obj.querySelector('.pl.case');
+          if (plc) { let sv = plc.querySelector('svg.edge');
+            if (!sv) { sv = document.createElementNS(NS, 'svg'); sv.setAttribute('class', 'edge'); sv.setAttribute('viewBox', '0 0 100 100'); sv.setAttribute('preserveAspectRatio', 'none'); sv.appendChild(document.createElementNS(NS, 'polygon')); plc.appendChild(sv); }
+            sv.firstChild.setAttribute('points', pts.map(([x, y]) => `${x.toFixed(3)},${(y / H * 100).toFixed(3)}`).join(' ')); } } }
+      const FACADE_RIM = false;   // 17 nov. : la bordure (épaisseur de la façade) est retirée
+      for (let i = 0; i < (FACADE_RIM ? Fp.length - 1 : 0); i++) {
+        if (Math.hypot(Fp[i + 1][0] - Fp[i][0], Fp[i + 1][1] - Fp[i][1]) < 1e-6) continue;   // jonction entre deux coins au même angle
+        tri(Fp[i], Bp[i], Fp[i + 1], col(Th[i]), col(Th[i + 1]));
+        tri(Bp[i + 1], Fp[i + 1], Bp[i], col(Th[i + 1]), col(Th[i]));
+      }
+    }
+    // 17 nov. (atelier) : arêtes arrondies entre les flancs et le dessous (rayon 1.7 u), du pied jusqu'à l'arrondi du dos
+    // (17 nov. : facettes posées exactement sur les cordes, prolongées un peu le long de la corde : le contour vu de face
+    //  est le même polygone que les coins du pied, et aucune fente entre deux facettes)
+    { const RC = SH.RC, FZ = 4.877, Z1 = DEP - RB, NC = 4, EX = .03 * T;
+      for (const side of [-1, 1]) {
+        const cx = side < 0 ? XL + RC : XR - RC, cy = BOT - RC;
+        for (let f = 0; f < NC; f++) {
+          const p0 = f / NC * Math.PI / 2, p1 = (f + 1) / NC * Math.PI / 2;
+          const X = (p) => cx + side * RC * Math.cos(p), Y = (p) => cy + RC * Math.sin(p);
+          let dx = X(p1) - X(p0), dy = Y(p1) - Y(p0); const dl = Math.hypot(dx, dy); dx *= EX / dl; dy *= EX / dl;
+          const el = shellEls[e++];
+          el.className = 'face tp fil pb';
+          quad(el, [X(p0) - dx, Y(p0) - dy, FZ - .05 * T], [X(p0) - dx, Y(p0) - dy, DEP], [X(p1) + dx, Y(p1) + dy, FZ - .05 * T]);
+          lines(el, [[[0, 0], [100, 0]], [[0, 100], [100, 100]]].concat(f < NC - 1 ? [[[100, 0], [100, 100]]] : []));   // soudures : les deux bouts (coin du pied, coin du dos) et l'arête vers la bande suivante
+          across(el, (p) => `var(${side < 0 ? '--lL' : '--lR'}, .8) * ${(1 - Math.sin(p)).toFixed(4)} + ${(0.5 * Math.sin(p)).toFixed(4)}`, p0, p1);
+        }
+      }
+      // 17 nov. (4) : dos droit : l'arête flanc / dessous va jusqu'au dos ; le dos est découpé en arrondi à ses coins du bas (mêmes cordes)
+      { const BL = T ? 25.9 : XL, BW = T ? 48.13 : XR - XL, BT = 14.808, BH = BOT - BT, pts = [];   // vue polygones : pile entre les flancs
+        // 17 nov. : coins du haut : la courbe où l'arête arrondie du chanfrein rencontre le plan du dos (plus de coin carré qui dépasse)
+        { const a = PR[n - 1], b = PR[n], tzl = (b[0] - a[0]) / Math.hypot(b[0] - a[0], b[1] - a[1]);
+          for (let k = 0; k <= NF; k++) { const q = k / NF * Math.PI / 2; pts.push([XL + R - R * Math.cos(q), BT + (R - R * Math.sin(q)) / tzl]); }
+          for (let k = NF; k >= 0; k--) { const q = k / NF * Math.PI / 2; pts.push([XR - R + R * Math.cos(q), BT + (R - R * Math.sin(q)) / tzl]); } }
+        for (let k = 0; k <= NC; k++) { const q = k / NC * Math.PI / 2; pts.push([XR - RC + RC * Math.cos(q), BOT - RC + RC * Math.sin(q)]); }
+        for (let k = NC; k >= 0; k--) { const q = k / NC * Math.PI / 2; pts.push([XL + RC - RC * Math.cos(q), BOT - RC + RC * Math.sin(q)]); }
+        const pc = pts.map(([x, y]) => `${((x - BL) / BW * 100).toFixed(3)}% ${((y - BT) / BH * 100).toFixed(3)}%`);
+        obj.style.setProperty('--bclip', `polygon(${pc.join(', ')})`); }
+    }
+    for (let k = e; k < shellEls.length; k++) shellEls[k].style.display = 'none';   // facettes en trop au niveau de détail choisi
+  };
+  return { shell, poly: (m) => { const r = obj.querySelector(m ? '.face.left' : '.face.right').style.clipPath; return r; } };
+}
+
+const DEPTH = 54.937;
+const views = [document.getElementById('vTex'), document.getElementById('vWire')];
+const macs = views.map((v) => {
+  v.appendChild(document.getElementById('tpl').content.cloneNode(true));
+  const fly = v.querySelector('.fly'), obj = v.querySelector('.obj');
+  obj.style.setProperty('--pz', (-DEPTH / 2).toFixed(3));
+  obj.style.setProperty('--crt-x', 1); obj.style.setProperty('--crt-y', 1); obj.style.setProperty('--crt-o', 1);
+  const m = buildMac(obj);
+  return { v, fly, obj, shell: m.shell };
+});
+
+// vue polygones : des plans pour les images (façade, épaisseur), le vrai polygone des flancs
+{
+  const { obj } = macs[1];
+  obj.querySelectorAll('img.case, img.slice').forEach((im) => {
+    const d = document.createElement('div');
+    d.className = 'pl ' + (im.classList.contains('case') ? 'case' : 'slice');
+    if (im.style.getPropertyValue('--i')) d.style.setProperty('--i', im.style.getPropertyValue('--i'));
+    d.innerHTML = '<div class="sil"></div>';
+    d.querySelector('.sil').style.setProperty('--m', `url(${im.getAttribute('src')})`);
+    im.after(d);
+  });
+  for (const [sel, src] of [['.face.left', 'mac3d/v3/side-left.webp'], ['.face.right', 'mac3d/v3/side-right.webp']]) {
+    const f = obj.querySelector(sel), cp = f.style.clipPath;
+    const pts = (cp.match(/polygon\((.*)\)/) || [, ''])[1].split(',').map((p) => p.trim().split(/\s+/).map((v) => parseFloat(v)).join(',')).join(' ');
+    f.insertAdjacentHTML('beforeend', `<div class="sil" style="--m:url(${src})"></div><svg class="edge" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="${pts}"/></svg>`);
+  }
+  // décompte
+  const fam = [
+    ['Façade (photo)', '242,240,235', '.pl.case'],
+    ['Écran et reflet', '90,200,250', '.screen, .glare'], ['Flancs', '80,130,255', '.face.left, .face.right'],
+    ['Dessus', '255,150,60', '.face.tp.tv'], ['Chanfrein', '255,95,80', '.face.tp.ch'], ['Arêtes arrondies', '255,214,10', '.face.tp.fil'],
+    ['Dos', '190,120,255', '.face.back, .face.tp.bb'], ['Dessous, pied', '60,210,120', '.face.bottom, .face.foot, .face.notch'],
+  ];
+  window.__count = () => {
+  let tot = 0;
+  const lg = document.getElementById('legend'); lg.innerHTML = '';
+  for (const [n, c, s] of fam) { const k = [...obj.querySelectorAll(s)].filter((el) => el.style.display !== 'none').length; tot += k; lg.insertAdjacentHTML('beforeend', `<span style="--c:rgb(${c})"><i></i>${n} <b style="color:var(--fg);font-weight:400">${k}</b></span>`); }
+  document.getElementById('nFaces').textContent = tot + ' faces';
+  };
+  macs[0].shell(1); macs[1].shell(1); window.__count();
+}
+
+// taille : le Mac remplit sa vue ; Z = zoom (1 = 100 %)
+let Z = 1;
+const layout = () => {
+  for (const m of macs) {
+    const r = m.v.getBoundingClientRect();
+    const W = Math.min(r.width * .9, r.height * 1.25);
+    m.fly.style.setProperty('--W', W + 'px');
+    m.fly.style.setProperty('--persp', Math.round(W * 1.4) + 'px');
+    m.obj.style.setProperty('--u', (W / 100) + 'px');
+    m.shell(W / 100);
+  }
+};
+addEventListener('resize', layout); layout();
+const zBtn = document.getElementById('zReset');
+// 17 nov. : le zoom agrandit l'image du Mac (la caméra ne bouge pas) ; on zoome vers le curseur, et on peut se déplacer
+let PX = 0, PY = 0;
+const applyView = () => { for (const m of macs) m.fly.style.transform = `translate(${PX.toFixed(1)}px, ${PY.toFixed(1)}px) scale(${Z.toFixed(4)})`; zBtn.textContent = Math.round(Z * 100) + ' %'; };
+const setZoom = (z, at) => {   // at : point (relatif au centre de la vue) qui reste sous le curseur
+  const nz = Math.max(.4, Math.min(8, z)), k = nz / Z;
+  if (at) { PX = at.x - k * (at.x - PX); PY = at.y - k * (at.y - PY); } else { PX *= k; PY *= k; }
+  if (nz === 1 && !at) { PX = 0; PY = 0; }
+  Z = nz; applyView();
+};
+const rel = (v, x, y) => { const r = v.getBoundingClientRect(); return { x: x - r.left - r.width / 2, y: y - r.top - r.height / 2 }; };
+document.getElementById('zIn').addEventListener('click', () => setZoom(Z * 1.25));
+document.getElementById('zOut').addEventListener('click', () => setZoom(Z / 1.25));
+zBtn.addEventListener('click', () => { PX = 0; PY = 0; Z = 1; applyView(); });
+for (const v of views) v.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+  setZoom(Z * Math.exp(-dy * (e.ctrlKey ? .012 : .002)), rel(v, e.clientX, e.clientY));
+}, { passive: false });
+for (const v of views) v.addEventListener('dblclick', () => { PX = 0; PY = 0; Z = 1; applyView(); });
+addEventListener('keydown', (e) => { if (e.key === '+' || e.key === '=') setZoom(Z * 1.25); else if (e.key === '-' || e.key === '_') setZoom(Z / 1.25); else if (e.key === '0') setZoom(1); });
+
+// rotation : glisser, préréglages, tour auto
+let rx = -12, ry = -35, trx = rx, tryy = ry, spin = false, drag = null;
+const pts = new Map(); let pinch = null;
+const pdist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+const read = document.getElementById('read');
+for (const v of views) {
+  v.addEventListener('pointerdown', (e) => {
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); v.setPointerCapture(e.pointerId); setSpin(false);
+    const pan = e.shiftKey || e.button === 1 || e.button === 2;
+    if (pts.size === 2) { drag = null; const [a, b] = [...pts.values()]; pinch = { d: pdist(), z: Z, c: rel(v, (a.x + b.x) / 2, (a.y + b.y) / 2), px: PX, py: PY }; }
+    else if (pts.size === 1) drag = { x: e.clientX, y: e.clientY, rx: trx, ry: tryy, pan, px: PX, py: PY };
+  });
+  v.addEventListener('pointermove', (e) => {
+    if (pts.has(e.pointerId)) pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && pts.size === 2) {   // pincer : zoom autour du centre des deux doigts, et les déplacer fait glisser
+      const [a, b] = [...pts.values()], c = rel(v, (a.x + b.x) / 2, (a.y + b.y) / 2), nz = Math.max(.4, Math.min(8, pinch.z * pdist() / pinch.d)), k = nz / pinch.z;
+      Z = nz; PX = c.x - k * (pinch.c.x - pinch.px); PY = c.y - k * (pinch.c.y - pinch.py); applyView(); return;
+    }
+    if (!drag) return;
+    if (drag.pan) { PX = drag.px + e.clientX - drag.x; PY = drag.py + e.clientY - drag.y; applyView(); return; }
+    tryy = drag.ry + (e.clientX - drag.x) * .4; trx = Math.max(-89, Math.min(89, drag.rx - (e.clientY - drag.y) * .4));
+  });
+  const up = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) drag = null; };
+  v.addEventListener('pointerup', up); v.addEventListener('pointercancel', up);
+  v.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+document.querySelectorAll('[data-v]').forEach((b) => b.addEventListener('click', () => {
+  const [a, c] = b.dataset.v.split(',').map(Number); setSpin(false);
+  trx = a; tryy = ry + ((((c - ry) % 360) + 540) % 360 - 180);   // le chemin le plus court
+}));
+const bSpin = document.getElementById('bSpin');
+const setSpin = (on) => { spin = on; bSpin.setAttribute('aria-pressed', on); };
+bSpin.addEventListener('click', () => setSpin(!spin));
+const tog = (id, cls, el) => { const b = document.getElementById(id); b.addEventListener('click', () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); el.classList.toggle(cls, on); }); };
+tog('bCull', 'cull-off', views[1]);
+document.querySelectorAll('[data-q]').forEach((b) => b.addEventListener('click', () => {
+  const [nf, rc] = b.dataset.q.split(',').map(Number); Q.nf = nf; Q.rc = rc;
+  document.querySelectorAll('[data-q]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+  layout(); window.__count();
+})); tog('bSil', 'sil-on', views[1]);
+
+let last = performance.now();
+const tick = (now) => {
+  const dt = Math.min(50, now - last); last = now;
+  if (spin) tryy += dt * .03;
+  const k = drag ? 1 : 1 - Math.pow(1 - .14, dt / 16.67);
+  rx += (trx - rx) * k; ry += (tryy - ry) * k;
+  const sn = Math.sin(ry * Math.PI / 180), cs = Math.cos(ry * Math.PI / 180), tn = Math.sin(rx * Math.PI / 180);
+  const c = (v, lo, hi) => Math.max(lo, Math.min(hi, v)).toFixed(3);
+  for (const m of macs) {
+    const st = m.obj.style;
+    st.setProperty('--rx', rx.toFixed(3)); st.setProperty('--ry', ry.toFixed(3));
+    st.setProperty('--lL', c(0.86 + sn * 0.35, 0.35, 1.08)); st.setProperty('--lR', c(0.58 - sn * 0.35, 0.3, 1.0));
+    st.setProperty('--lT', c(0.98 - tn * 0.3, 0.75, 1.1)); st.setProperty('--lB', c(0.62 - cs * 0.2, 0.4, 0.9));
+  }
+  const n = (v) => Math.round(((v % 360) + 540) % 360 - 180);
+  read.textContent = `rotation  x ${n(rx)}°  ·  y ${n(ry)}°`;
+  requestAnimationFrame(tick);
+};
+requestAnimationFrame(tick);
+})();
+</script>
+
+</body></html>

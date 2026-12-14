@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu mobile, essais</title>
+<style>
+  :root { --bg: #111; --ink: #F2F0EB; --mut: #8c897f; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.4 "Helvetica Neue", Arial, sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; padding: 14px 16px; position: sticky; top: 0; background: var(--bg); z-index: 2; }
+  header h1 { font-size: 15px; font-weight: 500; margin: 0 12px 0 0; }
+  .grp { display: flex; gap: 16px; flex-wrap: wrap; align-items: baseline; }
+  .lab { color: var(--mut); }
+  button { all: unset; cursor: pointer; color: var(--mut); }
+  button[aria-pressed="true"] { color: var(--ink); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+  button:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
+  #play { color: var(--ink); }
+  main { display: flex; gap: 24px; padding: 8px 16px 24px; overflow-x: auto; }
+  .ph { flex: 0 0 auto; }
+  .ph p { margin: 0 0 6px; color: var(--mut); }
+  iframe { display: block; width: 390px; height: 844px; border: 1px solid #333; background: #000; }
+  .one .ph:not(.on) { display: none; }
+  @media (max-width: 700px) {
+    main { padding: 0; }
+    .ph p { display: none; }
+    iframe { width: 100vw; height: calc(100vh - 92px); border: 0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Menu mobile : la grille</h1>
+  <div class="grp" role="group" aria-label="Fond">
+    <button data-v="all">côte à côte</button><button data-v="1">fond blanc</button><button data-v="2">fond noir</button>
+  </div>
+  <div class="grp" role="group" aria-label="Retour à l'accueil">
+    <span class="lab">accueil :</span><button data-h="logo">logo</button><button data-h="preface">préface</button>
+  </div>
+  <button id="play">ouvrir le menu</button>
+</header>
+<main id="m">
+  <div class="ph" data-v="1"><p>fond blanc</p><iframe title="Grille, fond blanc" src="p.html#f=blanc&h=preface"></iframe></div>
+  <div class="ph" data-v="2"><p>fond noir</p><iframe title="Grille, fond noir" src="p.html#f=noir&h=preface"></iframe></div>
+</main>
+<script>
+  const m = document.getElementById('m'), vb = [...document.querySelectorAll('[data-v]')].filter((b) => b.tagName === 'BUTTON'), hb = [...document.querySelectorAll('[data-h]')];
+  const frames = [...document.querySelectorAll('iframe')];
+  const small = matchMedia('(max-width: 700px)').matches;
+  let h = 'preface';
+  const pickV = (v) => { if (v === 'all' && small) v = '1';
+    vb.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+    m.classList.toggle('one', v !== 'all'); document.querySelectorAll('.ph').forEach((p) => p.classList.toggle('on', p.dataset.v === v)); };
+  const pickH = (v) => { h = v; hb.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.h === v)));
+    frames.forEach((f, i) => { try { f.contentWindow.location.hash = `f=${i ? 'noir' : 'blanc'}&h=${v}`; } catch (e) { f.src = `p.html#f=${i ? 'noir' : 'blanc'}&h=${v}`; } }); };
+  vb.forEach((b) => b.addEventListener('click', () => pickV(b.dataset.v)));
+  hb.forEach((b) => b.addEventListener('click', () => pickH(b.dataset.h)));
+  document.getElementById('play').addEventListener('click', () => frames.forEach((f) => f.contentWindow.postMessage('mt-open', '*')));
+  pickV(small ? '1' : 'all'); hb.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.h === h)));
+</script>
+</body>
+</html>

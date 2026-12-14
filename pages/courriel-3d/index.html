@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Courriel 3D (test)</title>
+<style>
+  @font-face { font-family: "PP Mori"; src: url("fonts/PPMori-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+  :root { --paper: #000; --ink: #F2F0EB; --fw: min(100vw, 1600px); --grot: "PP Mori", "Helvetica Neue", Arial, sans-serif; }
+  html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); font-family: var(--grot); overflow: hidden; }
+  .bar { position: fixed; left: 2vw; right: 2vw; top: 0; height: 84px; display: flex; justify-content: space-between; align-items: center; font-size: clamp(14px, calc(18.34 / 1440 * 100vw), 24px); letter-spacing: -.01em; }
+  .bar s { text-decoration-thickness: 2px; }
+  .stage { position: fixed; inset: 0; display: grid; place-items: center; perspective: 1100px; }
+  .em { font-size: max(16px, calc(52.8 / 1600 * var(--fw))); letter-spacing: -.03em; line-height: 1.2; white-space: nowrap; transform-style: preserve-3d; will-change: transform; }
+  .em span { display: inline-block; transform-style: preserve-3d; backface-visibility: visible; }
+  .sw { position: fixed; left: 2vw; bottom: 2vw; display: flex; gap: 1.4em; font-size: 15px; }
+  .sw button { all: unset; cursor: pointer; opacity: .5; }
+  .sw button[aria-pressed="true"] { opacity: 1; text-decoration: line-through; text-decoration-thickness: 1.5px; }
+  .sw button:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+  .note { position: fixed; right: 2vw; bottom: 2vw; font-size: 15px; opacity: .5; max-width: 34ch; text-align: right; }
+  @media (max-width: 700px) { .em { font-size: 23px; } .bar { left: 16px; right: 16px; } .sw { left: 16px; bottom: 16px; flex-wrap: wrap; } .note { display: none; } }
+</style>
+</head>
+<body>
+<div class="bar" aria-hidden="true"><span>portfolio</span><span>pêle-mêle</span><span style="font-weight:600">JPR</span><span>info</span><s>copié</s></div>
+<div class="stage"><a class="em" id="em" href="mailto:info@jprousseau.com" style="color:inherit;text-decoration:none">info@jprousseau.com</a></div>
+<div class="sw" role="group" aria-label="Variantes">
+  <button data-v="0">fixe</button><button data-v="2">balancier</button><button data-v="4">souris</button><button data-v="5">balancier + souris</button>
+</div>
+<p class="note" id="note"></p>
+<script>
+(() => {
+  const em = document.getElementById('em'), note = document.getElementById('note');
+  const TXT = em.textContent;
+  em.innerHTML = [...TXT].map((c) => `<span>${c}</span>`).join('');
+  const L = [...em.children];
+  const NOTES = [
+    'Fixe : l’adresse posée, comme maintenant.',
+    'Pivot : en arrivant, l’adresse fait un tour complet sur son axe vertical, puis se fige de face.',
+    'Balancier : elle oscille très lentement autour de son axe vertical, de ±14°, comme une enseigne.',
+    'Volets : toutes les 2 s, une vague fait basculer les lettres une à une sur leur axe horizontal (un clin d’œil aux tableaux d’affichage à palettes).',
+    'Souris : l’adresse s’incline vers le curseur, en profondeur. Immobile si la souris ne bouge pas.',
+    'Balancier + souris : le balancier lent (±10°), et sur ordinateur le curseur l’attire doucement de son côté, comme la spirale du portfolio. Sur mobile, il reste le balancier seul.'
+  ];
+  let v = 1, t0 = performance.now(), mx = 0, my = 0, tx = 0, ty = 0;
+  const ease = (t) => 1 - Math.pow(1 - t, 3);
+  const set = (k) => { v = k; t0 = performance.now(); document.querySelectorAll('.sw button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === k))); note.textContent = NOTES[k]; em.style.transform = ''; L.forEach((s) => (s.style.transform = '')); try { localStorage.setItem('em3d', k); } catch (e) {} };
+  document.querySelectorAll('.sw button').forEach((b) => b.addEventListener('click', () => set(+b.dataset.v)));
+  addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const frame = (now) => {
+    const t = (now - t0) / 1000;
+    if (!reduce) {
+      if (v === 1) { const k = Math.min(1, t / 1.4); em.style.transform = `rotateY(${(1 - ease(k)) * 360}deg)`; }
+      else if (v === 2) { em.style.transform = `rotateY(${Math.sin(t * Math.PI * 2 / 9) * 14}deg)`; }
+      else if (v === 3) {
+        const per = 2.2, ph = (t % per);
+        L.forEach((s, i) => { const d = ph - i * 0.035; const k = d > 0 && d < .5 ? d / .5 : 0; s.style.transform = k ? `rotateX(${ease(k) * 360}deg)` : ''; });
+      } else if (v === 5) { tx += (mx - tx) * .05; ty += (my - ty) * .05; em.style.transform = `rotateY(${Math.sin(t * Math.PI * 2 / 9) * 10 + tx * 16}deg) rotateX(${-ty * 10}deg)`; }
+      else if (v === 4) { tx += (mx - tx) * .08; ty += (my - ty) * .08; em.style.transform = `rotateY(${tx * 28}deg) rotateX(${-ty * 22}deg)`; }
+    }
+    requestAnimationFrame(frame);
+  };
+  let saved = 5; try { saved = +(localStorage.getItem('em3d') ?? 5); if (![0, 2, 4, 5].includes(saved)) saved = 5; } catch (e) {}
+  set(saved); requestAnimationFrame(frame);
+  addEventListener('keydown', (e) => { if (e.key === ' ' && v === 1) { e.preventDefault(); t0 = performance.now(); } });
+  em.addEventListener('click', (e) => { if (v === 1) { e.preventDefault(); t0 = performance.now(); } });
+})();
+</script>
+</body>
+</html>
